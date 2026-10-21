@@ -142,7 +142,7 @@ Set `'buttons.create' => false` to hide the add button.
 
 ## Columns
 {/* feature: settings.columns */}
-{/* feature: settings.columns.*.name, settings.columns.*.hidden, settings.columns.*.limit, settings.columns.*.before, settings.columns.*.after, settings.columns.*.add_before, settings.columns.*.add_after, settings.columns.*.clickable, settings.columns.*.format, settings.columns.*.type, settings.columns.*.sort_by, settings.columns.*.sortable, settings.columns.*.editable */}
+{/* feature: settings.columns.*.name, settings.columns.*.hidden, settings.columns.*.limit, settings.columns.*.before, settings.columns.*.after, settings.columns.*.add_before, settings.columns.*.add_after, settings.columns.*.clickable, settings.columns.*.format, settings.columns.*.type, settings.columns.*.sort_by, settings.columns.*.sortable, settings.columns.*.editable, settings.columns.*.photo_limit */}
 
 ```php app/Models/Product.php
 protected $settings = [
@@ -154,6 +154,7 @@ protected $settings = [
     'columns.price.after' => 'name',
     'columns.stock.before' => 'price',
     'columns.released_at.format' => 'd.m.Y',
+    'columns.gallery.photo_limit' => 3,
 ];
 ```
 
@@ -169,9 +170,22 @@ protected $settings = [
 | `type` | `integer` sorts the column numerically in the browser |
 | `sort_by` | sorts the column by another column or by a value selected in `scopeAdminRows()`, in the database when the query has it; a list uses the first one the query has |
 | `sortable` | `false` turns off [sorting by the column](/admin/model/listing#sorting-by-a-column) |
+| `photo_limit` | files shown in a cell of a file column, `1` by default; the others open in a gallery from the `+N` button next to them |
 | `editable` | `false` turns off switching the column to its field in the table, see [`column_editable`](/admin/model/fields/ui#listing-table) |
 
 Use `columns.*.name` to customize column headers, for example `columns.price.name`.
+
+### Timestamp and system columns
+
+`created_at`, `updated_at`, `published_at`, `slug` and `_order` are columns of the table too, but they are turned off by default. `'hidden' => false` shows one by default, without declaring a field for it:
+
+```php app/Models/Report.php
+protected $settings = [
+    'columns.created_at.hidden' => false,
+];
+```
+
+`created_at` gets the header *Vytvorené dňa* and `updated_at` *Posledná zmena*, both rendered as date and time and sorted in the database. Rename them with `columns.created_at.name`. The administrator can turn the columns on and off in the columns list either way.
 
 ### Adding new columns
 {/* feature: settings.columns.*.encode, settings.columns.*.component */}
