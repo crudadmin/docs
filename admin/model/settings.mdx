@@ -161,7 +161,7 @@ protected $settings = [
 | --- | --- |
 | `name` | column header, also used in the [table download](/admin/model/listing#table-download) |
 | `hidden` | the column is turned off by default, the administrator can turn it on in the columns list |
-| `limit` | maximum length of the text in the cell, `0` shows the whole text |
+| `limit` | characters of the text always shown in the cell, a wider column shows more (up to 100 characters, or the limit when it is higher) and shortens the rest with `…`; `0` shows the whole text |
 | `before` / `after` | places the column next to another column; keep it for [virtual columns](#adding-new-columns), which have no field to anchor them, and use a default column snapshot to reorder field columns |
 | `add_before` / `add_after` | text added before or after a non-empty value, for example a unit |
 | `clickable` | `false` does not open the record when the cell is clicked |

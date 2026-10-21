@@ -377,6 +377,11 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 - Removed `header.visiblePermanently`; remove it from model settings. Single-record forms can no longer force the header to remain visible through this setting, so review any custom header components or actions.
 - The header still appears automatically for localized fields, the gettext editor or an opened record with history. `form.header = false` still hides it.
 
+## Table cells shortened to the column width
+
+- The text of a table cell is no longer cut to `limit` characters followed by `...`. A longer text stays on one line and the browser shortens it with `…` to the width of the column, so a wide table shows longer texts, up to 100 characters or the limit when it is higher. The field `limit` and `columns.*.limit` are the characters always shown, the column does not shrink below them.
+- The text of a cell is shortened inside `.table-cell-text`; update selectors and assertions of custom tests reading the shortened text or its trailing `...`. Custom column components still receive `valueLimited` cut to the character limit.
+
 ## Validation rules are built once
 
 - One `Model::validator()` instance builds its rules and mutated data once, until `only()`, `merge()` or `replace()` change it. Repeated `get()`, `getData()` and `fill()` calls no longer run the request mutators again, so a file of a validated field is uploaded once and a request changed in the meantime is not read again.

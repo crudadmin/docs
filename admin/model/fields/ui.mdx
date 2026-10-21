@@ -82,7 +82,7 @@ public function fields()
 </ResponseField>
 
 <ResponseField name="limit">
-  The character limit of the value in the listing table. The full value is always loaded, it is shortened in the table only.
+  The number of characters of the value always shown in the listing table. A longer value stays on one line and the browser shortens it with `…` to the width of the column: a wide table shows more, up to 100 characters or the limit when it is higher, a narrow one never less than the limit. The full value is always loaded, it is shortened in the table only.
   `limit:0` disables shortening, text fields then keep their line breaks. The default is 40 characters, or 20 when the table has 5 or more columns.
 
   `limit:80`
