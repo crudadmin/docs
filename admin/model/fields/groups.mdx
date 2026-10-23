@@ -255,7 +255,7 @@ Group::tab(VehiclesEvent::class)->name('Drives')->icon('fa-calendar')
 ## Tabs
 {/* feature: group.tab */}
 
-`Group::tab()` arranges fields into tabs. Tabs support `name()`, `icon()`, `id()`, `attributes()` and `component()` like groups, are always full width and can be nested to any depth.
+`Group::tab()` arranges fields into tabs. Tabs support `name()`, `icon()`, `id()`, `attributes()` and `component()` like groups, plus a color [`variant()`](#tab-color-and-runtime-state), are always full width and can be nested to any depth.
 
 ### Tabs combined with groups
 
@@ -325,6 +325,47 @@ public function fields()
     ];
 }
 ```
+
+### Tab color and runtime state
+{/* feature: group.variant, frontend.setTabState */}
+
+`variant()` colors a tab like an alert: `warning`, `danger`, `success` or `info`. The active tab keeps its card and gets an underline in the same color.
+
+```php
+Group::tab(OrdersItem::class)->variant('warning'),
+```
+
+`model.setTabState(key, state)` changes the name, icon, tooltip or color of a tab at runtime from your Vue component, e.g. a [layout](/admin/model/layouts) of the model. The tab is found by its group `id()`, by the table of its admin model, or by `default` for the first tab with the fields outside of tabs. Given values are merged into the current state, `null` returns the tab to its definition.
+
+```vue resources/js/components/order/SetOrderMutator.vue
+<script setup>
+const props = defineProps(['model', 'row']);
+
+watch(
+    () => props.row.items_unpaired,
+    (unpaired) => {
+        if (unpaired > 0) {
+            props.model.setTabState('orders_items', {
+                name: __('Pair products'),
+                icon: 'fa-link-slash',
+                variant: 'danger',
+                title: __('%d items have no product, pair them before the order is reserved.', unpaired),
+            });
+        } else {
+            props.model.setTabState('orders_items', null);
+        }
+    },
+    { immediate: true }
+);
+</script>
+```
+
+| Key | Description |
+| --- | --- |
+| `name` | name of the tab instead of `name()` or the name of the admin model |
+| `icon` | Font Awesome icon instead of `icon()` |
+| `title` | tooltip of the tab |
+| `variant` | `warning`, `danger`, `success` or `info`, instead of `variant()` |
 
 ## Changing fields of an existing model
 {/* feature: model.mutateFields() */}
