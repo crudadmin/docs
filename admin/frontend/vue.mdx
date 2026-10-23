@@ -174,7 +174,7 @@ useStickyHead({ table });
 
 - It works in the page and in a modal. The scrolling parent is found again when the table grows, so a modal which starts to scroll later is covered too.
 - The table usually sits in a box which scrolls sideways, so `position: sticky` would stick to that box. The header is moved by `transform` instead and stops at the bottom of the table.
-- While the header is pinned it has the `--stuck` class. Inside `.box .box-body` it gets the fill and the shadow of the listing tables.
+- While the header is pinned it has the `--stuck` class. Inside `.box .box-body` it gets the fill and the shadow of the listing tables, elsewhere (a modal, a field) the fill of the card.
 
 ## Stores
 {/* feature: frontend.stores */}
