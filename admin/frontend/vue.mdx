@@ -138,6 +138,44 @@ model.fields.date_from.on('change', (value) => {
 </Tooltip>
 ```
 
+## Sticky table header
+{/* feature: frontend.useStickyHead */}
+
+`useStickyHead()` keeps the header of a long table in view while its rows scroll, the same way as in every listing of the administration. It is a global composable, available in all your components without an import.
+
+```vue resources/js/components/modals/OrderReservation.vue
+<template>
+    <div class="box">
+        <div class="box-body box-body--table">
+            <table ref="table" class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>{{ __('Item') }}</th>
+                        <th>{{ __('Quantity') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in items" :key="item.id">
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</template>
+
+<script setup>
+const table = ref(null);
+
+useStickyHead({ table });
+</script>
+```
+
+- It works in the page and in a modal. The scrolling parent is found again when the table grows, so a modal which starts to scroll later is covered too.
+- The table usually sits in a box which scrolls sideways, so `position: sticky` would stick to that box. The header is moved by `transform` instead and stops at the bottom of the table.
+- While the header is pinned it has the `--stuck` class. Inside `.box .box-body` it gets the fill and the shadow of the listing tables.
+
 ## Stores
 {/* feature: frontend.stores */}
 
