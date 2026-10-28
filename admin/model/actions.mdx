@@ -222,6 +222,38 @@ export default {
 
 The second argument of `component($component, $data)` passes data available in the Vue component through the `data` prop.
 
+### Choosing an option
+
+When the question only asks what should happen, `options($label, $options, $settings)` shows a select of the options without a custom component. The chosen value is sent to `fire` as `request('option')`.
+
+```php app/Admin/Buttons/ResetOrder.php
+public function question(AdminModel $row)
+{
+    return $this->title('Reset the order')
+                ->message('Do you really want to reset the order?', null, 'danger')
+                ->options('Advices', [
+                    'keep' => 'Keep advices',
+                    'reset' => 'Reset advices too',
+                ], 'keep');
+}
+
+public function fire(AdminModel $row)
+{
+    $row->resetProgress(request('option') === 'reset');
+
+    return $this->success('The order has been reset.');
+}
+```
+
+The third argument is the default value, or an array of settings:
+
+| setting | description |
+|---|---|
+| `default` | selected value, the first option when not set |
+| `name` | request key of the chosen value, `option` by default |
+
+`options('Advices', $options, ['default' => 'keep', 'name' => 'advices'])` sends the value as `request('advices')`. A component returned together with the options is rendered under the select.
+
 ### Multi-step actions
 
 `action('method')` in a response makes the next confirmation call that method of the button.
