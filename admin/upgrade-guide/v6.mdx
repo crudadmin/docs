@@ -350,6 +350,11 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 - Models no longer receive `siteTreeColumns()`, `scopeOnSiteTreeLoad()` and `getTreeAction()`. Models with `$sitetree` load their key, the `$sitetree` column and the slug; declare these methods on the model or use the `AdminWebsite\Eloquent\Concerns\HasSiteTree` trait. `parent::siteTreeColumns()` calls fail without the trait.
 - Removed `turnOfCacheForAdmin()` of the package service provider. It only set `admin.cache_time`, which nothing read; remove its calls from packages.
 
+## Admin favicon
+
+- The admin page shows its own icon, a C on `appearance.primary_color`, instead of the `/favicon.ico` of the project.
+- Set `appearance.favicon` to a public path or URL of the project icon to keep it, or `false` to leave it to the browser as before.
+
 ## Removed admin preview state
 
 - Removed `$publishableState`, `withTemporaryPublished()` and `isAdminPublished()`. Remove these declarations and calls from project models and code.
