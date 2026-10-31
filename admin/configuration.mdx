@@ -40,12 +40,15 @@ With a larger number of admin models it helps to group the modules. Groups, thei
 The `groups` config key of older versions is moved there by `php artisan admin:upgrade:navigation`. Packages still merge their groups into `config('admin.groups')`; such a group is used when the navigation section does not name it, and a group key without any definition is displayed as its key.
 
 ### Branding
-{/* feature: config.appearance.logo, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
+{/* feature: config.appearance.logo, config.appearance.footer, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
 
 ```php config/admin.php
 'appearance' => [
     // text, image URL, public path, [default, small] or a [Class::class, 'method'] callable
     'logo' => [App\Admin\Branding::class, 'logo'],
+
+    // credits and version at the bottom of the menu, the menu toggle stays
+    'footer' => true,
 
     'author' => false,
 
