@@ -40,7 +40,7 @@ With a larger number of admin models it helps to group the modules. Groups, thei
 The `groups` config key of older versions is moved there by `php artisan admin:upgrade:navigation`. Packages still merge their groups into `config('admin.groups')`; such a group is used when the navigation section does not name it, and a group key without any definition is displayed as its key.
 
 ### Branding
-{/* feature: config.appearance.logo, config.appearance.footer, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.favicon, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
+{/* feature: config.appearance.logo, config.appearance.footer, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.color_scheme, config.appearance.logo_dark, config.appearance.favicon, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
 
 ```php config/admin.php
 'appearance' => [
@@ -59,6 +59,13 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
     ],
 
     'primary_color' => '#0d6efd',
+
+    // light, dark, or auto following the system of the administrator (default)
+    'color_scheme' => 'auto',
+
+    // logo shown in the dark scheme, same forms as logo; without it a logo in dark ink
+    // (an image of the project or an SVG) is inverted, any other logo is shown as it is
+    'logo_dark' => '/images/logo-white.svg',
 
     // public path or URL of the browser tab icon, false for /favicon.ico of the project;
     // without it the admin shows a C on the primary color
@@ -80,6 +87,47 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
 ```
 
 Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is rendered when it exists. Registering Vue components from your scripts is described in [Vue app](/admin/frontend/vue).
+
+### Color scheme and design tokens
+{/* feature: config.appearance.color_scheme, config.appearance.logo_dark */}
+
+`appearance.color_scheme` sets the scheme an administrator gets until they switch it with the sun / moon toggle in the header. The choice is kept in the browser (`colorScheme` of the persisted `header` store) and wins over the config. The resolved scheme is the `data-bs-theme` attribute of `<html>` (`light` or `dark`), Bootstrap switches its own colors with it.
+
+Every color, spacing, size, radius, font size and shadow of the admin is a CSS custom property, so a project changes the look with a stylesheet listed in `appearance.styles`, without a build. The admin declares its tokens without specificity (`:where(:root)`), a plain `:root` block of the project always wins:
+
+```css public/build/assets/admin.css
+:root {
+    --primary: #0d6efd;
+    --canvas: #f4f5f7;
+    --r-card: 0.8rem;
+    --shadow: none;
+}
+
+/* the dark scheme */
+[data-bs-theme='dark'] {
+    --canvas: #101114;
+    --card: #1a1c20;
+}
+```
+
+The main tokens:
+
+| Token | Meaning |
+|---|---|
+| `--canvas`, `--card` | page background, cards and panels |
+| `--ink`, `--ink-60`, `--ink-40`, `--ink-12`, `--ink-06` | text color and its alpha steps, mixed from `--ink` |
+| `--muted` | secondary text |
+| `--primary`, `--primary-light`, `--primary-text` | actions and selection, its tint, the primary written as text |
+| `--success`, `--warning`, `--info`, `--danger` and `-light` | status colors and their tints |
+| `--on-accent`, `--on-ink` | text over a filled primary or status color, over a fill of the ink |
+| `--divider-color`, `--border-width` | hairlines between the parts of a card |
+| `--shadow-color`, `--shadow`, `--shadow-lift`, `--shadow-raise` | elevation |
+| `--r-pill`, `--input-radius`, `--r-inner`, `--r-card` | corner radii |
+| `--box-padding`, `--card-padding`, `--button-height` | sizes of cards and controls |
+| `--table-*`, `--sidebar-*` | text and rhythm of the tables and the menu |
+| `--space-*`, `--size-*`, `--radius-*`, `--font-size-*` | the scales, a step is named by its pixels (`--space-12` = 1.2rem) |
+
+Components of a project use the same tokens instead of literal colors, so they follow the scheme and the theme.
 
 ### License key
 {/* feature: config.license_key */}

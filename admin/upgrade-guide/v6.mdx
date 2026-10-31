@@ -350,6 +350,13 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 - Models no longer receive `siteTreeColumns()`, `scopeOnSiteTreeLoad()` and `getTreeAction()`. Models with `$sitetree` load their key, the `$sitetree` column and the slug; declare these methods on the model or use the `AdminWebsite\Eloquent\Concerns\HasSiteTree` trait. `parent::siteTreeColumns()` calls fail without the trait.
 - Removed `turnOfCacheForAdmin()` of the package service provider. It only set `admin.cache_time`, which nothing read; remove its calls from packages.
 
+## Dark mode
+
+- The admin follows the color scheme of the system of the administrator by default (`appearance.color_scheme` = `auto`), and has a light / dark toggle in the header. Set `'color_scheme' => 'light'` to keep the light admin as the default.
+- Project stylesheets and components with literal colors (white backgrounds, black text) keep them in the dark scheme. Use the CSS tokens (`var(--card)`, `var(--ink)`, `var(--muted)` …) or add rules for `[data-bs-theme='dark']`, see [Color scheme and design tokens](/admin/configuration#color-scheme-and-design-tokens).
+- A logo that is dark on a transparent background needs `appearance.logo_dark`.
+- The design tokens are declared under `:where(:root)`. A project `:root` block now overrides them wherever its stylesheet is loaded.
+
 ## Admin favicon
 
 - The admin page shows its own icon, a C on `appearance.primary_color`, instead of the `/favicon.ico` of the project.
