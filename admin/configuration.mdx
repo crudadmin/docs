@@ -83,10 +83,14 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
 
     // blade file path or the name of a global Vue component
     'dashboard' => 'Dashboard',
+
+    // demo of all admin components under the welcome of the default dashboard,
+    // null (default) shows it in the local environment only
+    'demo_components' => false,
 ],
 ```
 
-Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is rendered when it exists. Registering Vue components from your scripts is described in [Vue app](/admin/frontend/vue).
+Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is rendered when it exists. The default dashboard shows the demo of all admin components while `appearance.demo_components` is on, see [UI components](/admin/frontend/vue#ui-components). Registering Vue components from your scripts is described in [Vue app](/admin/frontend/vue).
 
 ### Color scheme and design tokens
 {/* feature: config.appearance.color_scheme, config.appearance.logo_dark */}

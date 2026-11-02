@@ -11,6 +11,7 @@ CrudAdmin generates the administration, the forms, the validation and the databa
 - Labels (`$name`, `$title`, field `name`, `title`, `placeholder`) are literal gettext source messages, not Laravel translation keys.
 - Inside an admin model `$this->name` and `$this->title` are model parameters. Read a column with the same name through `$this->getAttribute('name')`.
 - Before using a parameter, field type or helper, read the matching `crudadmin-*` skill. Do not guess parameter names from other admin panels.
+- Admin Vue components (fields, layouts, buttons, columns) reuse the markup and the global components of the administration. Publish the demo of all of them with `php artisan vendor:publish --tag=admin.demo` and copy patterns from `resources/js/demo/DemoComponents.vue`; read the `crudadmin-frontend` skill first.
 - Frontends (Nuxt, Ionic, Vue) get their data through the bootstrap request and `autoAjax()->store()`, bound into Pinia stores by the `@crudadmin/helpers` npm package. Read the `crudadmin-development` skill before adding a bootstrap section, a response for a frontend or a frontend store.
 
 @verbatim

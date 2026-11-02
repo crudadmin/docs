@@ -36,10 +36,13 @@ The command writes these files into your project:
 | `resources/css/app.css` | stylesheet entry |
 | `resources/views/vendor/admin/slots/scripts.blade.php` | loads the bundle into the administration |
 | `.prettierrc.json` | formatting of the scaffold |
+| `resources/js/demo/DemoComponents.vue` | every component of the administration with its code, see [UI components](/admin/frontend/vue#ui-components); a reference only, not built |
 
 <Warning>
   `package.json` and `vite.config.js` are overwritten when they already exist. If your project has its own Vite build, merge the admin entry into it by hand.
 </Warning>
+
+A project with its own build publishes only the demo of the admin components with `php artisan vendor:publish --tag=admin.demo`. It is a readable, unminified reference for developers and AI agents of the project; the dashboard keeps rendering the copy built into the admin.
 
 Install the packages and start the dev server:
 

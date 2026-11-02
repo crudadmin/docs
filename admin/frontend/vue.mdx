@@ -138,6 +138,36 @@ model.fields.date_from.on('change', (value) => {
 </Tooltip>
 ```
 
+## UI components
+
+Own components use the markup and the global components of the administration, never their own copies of them, so they follow the theme and its [design tokens](/admin/configuration#color-scheme-and-design-tokens). Every pattern is shown live, with its code, where it is styled and which tokens change it, by the `DemoComponents` component: it is rendered under the welcome of the default dashboard in the local environment (`appearance.demo_components`), and `php artisan vendor:publish --tag=admin.demo` copies its source into `resources/js/demo/DemoComponents.vue` as a reference for developers and AI agents of the project. The copy is not built with the project, the admin renders its own.
+
+<Tip>
+  Writing a component with an AI agent? Publish the demo and point the agent to `resources/js/demo/DemoComponents.vue`: it holds the exact markup, the global components and the classes of every pattern (boxes, buttons, dropdowns, form groups, alerts, modals, tabs, tables…), so the agent builds from them instead of inventing its own markup. The `crudadmin-frontend` skill of [Laravel Boost](/admin/installation#ai-assistants) tells agents to read it.
+</Tip>
+
+Global UI components:
+
+| Component | Renders |
+|---|---|
+| `<DropdownButton label icon size variant align loading>` with `<DropdownItem icon active tag href @click>` | dropdown menus of the toolbar and the header |
+| `<ButtonGroup v-model :options size>` | a segmented switch of welded buttons |
+| `<CheckboxBox :checked :input-attrs @click>` | the square checkbox of table rows and option lists |
+| `<Tooltip>`, `v-tooltip` | rich tooltips, see below |
+| `<Refreshing>` | the loader covering a box while its rows reload |
+| `<Field :field>`, `<FieldLabel :field>` | the form group of a model field |
+
+```vue
+<DropdownButton icon="fa-cog" :label="__('Settings')">
+    <DropdownItem icon="fa-pencil" :active="mode === 'edit'" @click="mode = 'edit'">{{ __('Edit') }}</DropdownItem>
+    <DropdownItem tag="a" href="/export" target="_blank">{{ __('Export') }}</DropdownItem>
+</DropdownButton>
+
+<ButtonGroup v-model="range" :options="[{ key: 'week', name: __('Week') }, { key: 'month', name: __('Month') }]" />
+```
+
+Classes of a dropdown toggle must not change while its menu is open, Bootstrap would lose its open state. Put a state class on `<DropdownButton>` itself, it lands on the root element.
+
 ## Sticky table header
 {/* feature: frontend.useStickyHead */}
 
