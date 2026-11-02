@@ -150,7 +150,7 @@ Global UI components belong to the administration: every custom component the ad
 
 | Component | Renders |
 |---|---|
-| `<DropdownButton label icon size variant align loading>` with `<DropdownItem icon active tag href @click>` | dropdown menus of the toolbar and the header |
+| `<DropdownButton label icon size variant align loading>` with `<DropdownItem icon active tag href submenu @click>` | dropdown menus of the toolbar and the header |
 | `<ButtonGroup v-model :options size>` | a segmented switch of welded buttons |
 | `<CheckboxBox :checked :input-attrs @click>` | the square checkbox of table rows and option lists |
 | `<ToggleSwitch v-model label color :checked :input-attrs @change>` | the on/off switch of the checkbox field, `color` is `primary`, `green` or `red`; `tag="FieldLabel"` wraps it in the label of a field |
@@ -162,6 +162,12 @@ Global UI components belong to the administration: every custom component the ad
 <DropdownButton icon="fa-cog" :label="__('Settings')">
     <DropdownItem icon="fa-pencil" :active="mode === 'edit'" @click="mode = 'edit'">{{ __('Edit') }}</DropdownItem>
     <DropdownItem tag="a" href="/export" target="_blank">{{ __('Export') }}</DropdownItem>
+    <DropdownItem tag="a" icon="fa-palette" submenu="left">
+        {{ __('Color') }}
+        <template #submenu>
+            <DropdownItem tag="a" :active="color === 'blue'" @click.stop="color = 'blue'">{{ __('Blue') }}</DropdownItem>
+        </template>
+    </DropdownItem>
 </DropdownButton>
 
 <ToggleSwitch v-model="published" :label="__('Published')" color="green" />
@@ -170,6 +176,8 @@ Global UI components belong to the administration: every custom component the ad
 ```
 
 Classes of a dropdown toggle must not change while its menu is open, Bootstrap would lose its open state. Put a state class on `<DropdownButton>` itself, it lands on the root element.
+
+The `submenu` slot of a `<DropdownItem>` flies out beside the menu on hover, or on a tap on touch screens, on the side of the `submenu` prop: `right` (default) or `left`. It stays open a moment after the pointer leaves the row, so it can be reached diagonally, and below the `md` breakpoint it opens in place under the row. A click on the row only opens the submenu; a row of the submenu closes the dropdown unless it stops the click (`@click.stop`).
 
 ## Sticky table header
 {/* feature: frontend.useStickyHead */}

@@ -40,7 +40,7 @@ With a larger number of admin models it helps to group the modules. Groups, thei
 The `groups` config key of older versions is moved there by `php artisan admin:upgrade:navigation`. Packages still merge their groups into `config('admin.groups')`; such a group is used when the navigation section does not name it, and a group key without any definition is displayed as its key.
 
 ### Branding
-{/* feature: config.appearance.logo, config.appearance.footer, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.color_scheme, config.appearance.logo_dark, config.appearance.favicon, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
+{/* feature: config.appearance.logo, config.appearance.footer, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.theme, config.appearance.color_scheme, config.appearance.logo_dark, config.appearance.favicon, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
 
 ```php config/admin.php
 'appearance' => [
@@ -59,6 +59,9 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
     ],
 
     'primary_color' => '#0d6efd',
+
+    // default, compact (denser) or classic (the colors of CrudAdmin 5, light only)
+    'theme' => 'default',
 
     // light, dark, or auto following the system of the administrator (default)
     'color_scheme' => 'auto',
@@ -91,6 +94,21 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
 ```
 
 Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is rendered when it exists. The default dashboard shows the demo of all admin components while `appearance.demo_components` is on, see [UI components](/admin/frontend/vue#ui-components). Registering Vue components from your scripts is described in [Vue app](/admin/frontend/vue).
+
+### Themes
+{/* feature: config.appearance.theme */}
+
+`appearance.theme` picks one of the themes the admin ships. They differ only in their design tokens, the layout is the same:
+
+| Theme | Look | Dark scheme |
+|---|---|---|
+| `default` | floating white cards with soft shadows | yes |
+| `compact` | the default with less air: denser cards, fields, buttons, table rows and menu items; type sizes of the tables and the menu stay | yes |
+| `classic` | the colors and the style of CrudAdmin 5: graphite text, bright status colors, cards drawn by a hairline, smaller radii | no, the admin stays light and the toggle is hidden |
+
+The resolved theme is the `data-theme` attribute of `<html>`. In [editor mode](/admin/model/settings) the **Theme** item of the editor dropdown switches the theme at once, only in that browser: it is kept in the local storage (`theme` of the persisted `header` store) and wins over the config there. The config itself is not changed.
+
+A project theme of its own is any other name, styled by the stylesheet of the project under `[data-theme='name']`.
 
 ### Color scheme and design tokens
 {/* feature: config.appearance.color_scheme, config.appearance.logo_dark */}
