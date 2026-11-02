@@ -60,7 +60,7 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
 
     'primary_color' => '#0d6efd',
 
-    // default, compact (denser) or classic (the colors of CrudAdmin 5, light only)
+    // default, compact (denser), classic (the colors of CrudAdmin 5, light only), pop (colourful, light only) or greenland (pop in greens, light only)
     'theme' => 'default',
 
     // light, dark, or auto following the system of the administrator (default)
@@ -104,7 +104,9 @@ Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is r
 |---|---|---|
 | `default` | floating white cards with soft shadows | yes |
 | `compact` | the default with less air: denser cards, fields, buttons, table rows and menu items; type sizes of the tables and the menu stay | yes |
-| `classic` | the colors and the style of CrudAdmin 5: graphite text, bright status colors, cards drawn by a hairline, smaller radii | no, the admin stays light and the toggle is hidden |
+| `classic` | the colors and the style of CrudAdmin 5: graphite text, bright status colors, cards drawn by a hairline, smaller radii, the menu at the edge of the window | no, the admin stays light and the toggle is hidden |
+| `pop` | colourful neo-brutalism: thick black outlines with hard offset shadows, a lavender canvas with blobs of colour, a yellow menu, mint table headers, pink actions, monospaced type | no, the admin stays light and the toggle is hidden |
+| `greenland` | a calmer neo-brutalism in greens: outlines with short hard shadows, a forest ink, mint surfaces, a sage menu, emerald actions, set in Bricolage Grotesque (bundled, downloaded only by this theme) | no, the admin stays light and the toggle is hidden |
 
 The resolved theme is the `data-theme` attribute of `<html>`. In [editor mode](/admin/model/settings) the **Theme** item of the editor dropdown switches the theme at once, only in that browser: it is kept in the local storage (`theme` of the persisted `header` store) and wins over the config there. The config itself is not changed.
 
