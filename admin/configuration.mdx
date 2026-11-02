@@ -60,8 +60,14 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
 
     'primary_color' => '#0d6efd',
 
-    // default, compact (denser), classic (the colors of CrudAdmin 5, light only), pop (colourful, light only) or greenland (pop in greens, light only)
+    // default, compact (denser), classic (CrudAdmin 5), pop (colourful), greenland (calm greens)
+    // or adminlte (CrudAdmin 1 on AdminLTE 2); all but default and compact are light only
     'theme' => 'default',
+
+    // themes of the project offered by the theme switch, styled by its stylesheet
+    'themes' => [
+        'brand' => ['name' => 'Brand', 'dark' => false],
+    ],
 
     // light, dark, or auto following the system of the administrator (default)
     'color_scheme' => 'auto',
@@ -106,11 +112,63 @@ Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is r
 | `compact` | the default with less air: denser cards, fields, buttons, table rows and menu items; type sizes of the tables and the menu stay | yes |
 | `classic` | the colors and the style of CrudAdmin 5: graphite text, bright status colors, cards drawn by a hairline, smaller radii, the menu at the edge of the window | no, the admin stays light and the toggle is hidden |
 | `pop` | colourful neo-brutalism: thick black outlines with hard offset shadows, a lavender canvas with blobs of colour, a yellow menu, mint table headers, pink actions, monospaced type | no, the admin stays light and the toggle is hidden |
+| `adminlte` | the look of CrudAdmin 1 on AdminLTE 2 (skin-blue): a dark menu at the edge of the window with the logo in a blue block, a blue bar across the top, the page title under it, square white boxes with a coloured top border, Source Sans (bundled, downloaded only by this theme) | no, the admin stays light and the toggle is hidden |
 | `greenland` | a calmer neo-brutalism in greens: outlines with short hard shadows, a forest ink, mint surfaces, a sage menu, emerald actions, set in Bricolage Grotesque (bundled, downloaded only by this theme) | no, the admin stays light and the toggle is hidden |
 
 The resolved theme is the `data-theme` attribute of `<html>`. In [editor mode](/admin/model/settings) the **Theme** item of the editor dropdown switches the theme at once, only in that browser: it is kept in the local storage (`theme` of the persisted `header` store) and wins over the config there. The config itself is not changed.
 
-A project theme of its own is any other name, styled by the stylesheet of the project under `[data-theme='name']`.
+### Own theme of a project
+{/* feature: config.appearance.themes */}
+
+A project adds a theme of its own without a build: a stylesheet listed in `appearance.styles` styles a theme name under `[data-theme='name']`, and `appearance.themes` registers that name, so the theme switch of the editor dropdown offers it.
+
+```php config/admin.php
+'appearance' => [
+    // the theme everybody gets, the switch changes it per browser
+    'theme' => 'brand',
+
+    'themes' => [
+        // name shown in the switch, and whether the theme has a dark scheme (default false)
+        'brand' => ['name' => 'Brand', 'dark' => false],
+    ],
+
+    'styles' => [
+        'css/admin-brand.css',
+    ],
+],
+```
+
+`'brand' => true` or `false` is the short form, the name is then the key. A theme without a dark scheme keeps the admin light and hides the sun / moon toggle.
+
+The stylesheet overrides the [design tokens](#color-scheme-and-design-tokens) of the theme. Selectors reach the parts a token does not cover; prefix them with the theme, so the other themes stay untouched:
+
+```css public/css/admin-brand.css
+[data-theme='brand'] {
+    --primary: #e4572e;
+    --canvas: #fbf7f2;
+    --card: #fff;
+    --ink: #2d2a26;
+    --r-card: 0.4rem;
+    --shadow: 0 0 0 1px #e8e1d8;
+    --sidebar-bg: #2d2a26;
+    --sans: 'Inter', system-ui, sans-serif;
+}
+
+/* a theme with a dark scheme ('dark' => true) styles it too */
+[data-theme='brand'][data-bs-theme='dark'] {
+    --canvas: #1b1917;
+    --card: #262320;
+    --ink: #f2ede6;
+}
+
+/* the menu has its own ink when its background is dark */
+[data-theme='brand'] aside.main-sidebar {
+    --ink: #fff;
+    --ink-60: rgba(255, 255, 255, 0.7);
+}
+```
+
+The stylesheets of `appearance.styles` are loaded for signed-in administrators, the login page keeps the tokens of the admin. `appearance.theme` may name a project theme without registering it, it is then used but not offered by the switch.
 
 ### Color scheme and design tokens
 {/* feature: config.appearance.color_scheme, config.appearance.logo_dark */}
@@ -148,7 +206,9 @@ The main tokens:
 | `--shadow-color`, `--shadow`, `--shadow-lift`, `--shadow-raise` | elevation |
 | `--r-pill`, `--input-radius`, `--r-inner`, `--r-card` | corner radii |
 | `--box-padding`, `--card-padding`, `--button-height` | sizes of cards and controls |
-| `--table-*`, `--sidebar-*` | text and rhythm of the tables and the menu |
+| `--table-*`, `--sidebar-*` | text and rhythm of the tables and the menu; `--sidebar-bg`, `--sidebar-active-bg`, `--sidebar-inset` (distance from the window, a length such as `0px`), `--sidebar-radius`, `--sidebar-shadow` |
+| `--wrapper-bg` | background of the page, a color or gradients over `--canvas` |
+| `--sans` | font family of the admin |
 | `--space-*`, `--size-*`, `--radius-*`, `--font-size-*` | the scales, a step is named by its pixels (`--space-12` = 1.2rem) |
 
 Components of a project use the same tokens instead of literal colors, so they follow the scheme and the theme.
