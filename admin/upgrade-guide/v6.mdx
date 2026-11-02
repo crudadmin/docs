@@ -359,7 +359,7 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 
 ## Admin favicon
 
-- The admin page shows its own icon, a C on `appearance.primary_color`, instead of the `/favicon.ico` of the project.
+- The admin page shows its own icon, the first letter of `app.name` colored by `APP_ENV`, instead of the `/favicon.ico` of the project: gray on `local`, `appearance.primary_color` on `production`, orange on any other environment.
 - Set `appearance.favicon` to a public path or URL of the project icon to keep it, or `false` to leave it to the browser as before.
 
 ## Removed admin preview state

@@ -77,7 +77,8 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
     'logo_dark' => '/images/logo-white.svg',
 
     // public path or URL of the browser tab icon, false for /favicon.ico of the project;
-    // without it the admin shows a C on the primary color
+    // without it the admin shows the first letter of app.name colored by APP_ENV: gray on
+    // local, the primary color on production, orange on any other environment (dev, staging…)
     'favicon' => '/favicon.png',
 
     'styles' => [
