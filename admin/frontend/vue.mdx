@@ -146,22 +146,25 @@ Own components use the markup and the global components of the administration, n
   Writing a component with an AI agent? Publish the demo and point the agent to `resources/js/demo/DemoComponents.vue`: it holds the exact markup, the global components and the classes of every pattern (boxes, buttons, dropdowns, form groups, alerts, modals, tabs, tables…), so the agent builds from them instead of inventing its own markup. The `crudadmin-frontend` skill of [Laravel Boost](/admin/installation#ai-assistants) tells agents to read it.
 </Tip>
 
-Global UI components:
+Global UI components belong to the administration: every custom component the admin renders (fields, layouts, buttons, columns) uses them without an import, the website of the project does not have them.
 
 | Component | Renders |
 |---|---|
 | `<DropdownButton label icon size variant align loading>` with `<DropdownItem icon active tag href @click>` | dropdown menus of the toolbar and the header |
 | `<ButtonGroup v-model :options size>` | a segmented switch of welded buttons |
 | `<CheckboxBox :checked :input-attrs @click>` | the square checkbox of table rows and option lists |
+| `<ToggleSwitch v-model label color :checked :input-attrs @change>` | the on/off switch of the checkbox field, `color` is `primary`, `green` or `red`; `tag="FieldLabel"` wraps it in the label of a field |
 | `<Tooltip>`, `v-tooltip` | rich tooltips, see below |
 | `<Refreshing>` | the loader covering a box while its rows reload |
-| `<Field :field>`, `<FieldLabel :field>` | the form group of a model field |
+| `<Field :field>`, `<FieldLabel :field>` | the form group of a model field, in [field components](/admin/model/fields/components) which get the `field` from the admin |
 
 ```vue
 <DropdownButton icon="fa-cog" :label="__('Settings')">
     <DropdownItem icon="fa-pencil" :active="mode === 'edit'" @click="mode = 'edit'">{{ __('Edit') }}</DropdownItem>
     <DropdownItem tag="a" href="/export" target="_blank">{{ __('Export') }}</DropdownItem>
 </DropdownButton>
+
+<ToggleSwitch v-model="published" :label="__('Published')" color="green" />
 
 <ButtonGroup v-model="range" :options="[{ key: 'week', name: __('Week') }, { key: 'month', name: __('Month') }]" />
 ```
