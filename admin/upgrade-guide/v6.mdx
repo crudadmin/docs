@@ -679,7 +679,8 @@ The menu is declared by the `navigation` section of `bootstrap/admin.php`, a tre
 - The order of the models set follows the section; `models_order` of the development line is no longer read and is dropped by the next write of the file. Children of a model are ordered by its `childs` setting, then by the models set.
 - `getModelGroupsTree()` was removed from admin models. Read the menu from `AdminTree::get()` or `Admin\Navigation\Navigation`.
 - The sidebar was rewritten: `SidebarRow.vue` is replaced by `SidebarMenu`, `SidebarItem`, `SidebarGroup` and `SidebarModel`, and the `crudadmin:close-sidebar-menu` browser event no longer exists. Classes (`sidebar-menu`, `treeview`, `treeview-list`, `treeview-menu`, `active`) and the `data-model` attribute are unchanged.
-- With `crudadmin/admin-editor`, **Upraviť menu** in the Editor mode dropdown (or the pencil of the sidebar) edits the section in a modal: drag models and groups, create groups, rename groups and models, change their icons. Renaming a model rewrites `protected $name` in its source file.
+- `'---'` in the section is a divider line of the menu. A reader of `AdminTree::get()` gets a divider as a `#$_-divider-<n>` key with `['divider' => true, 'submenu' => []]`, an empty group to code which does not know it.
+- With `crudadmin/admin-editor`, **Upraviť menu** in the Editor mode dropdown (or the pencil of the sidebar) edits the section in a modal: drag models, groups and dividers, create groups and dividers, rename groups and models, change their icons. Renaming a model rewrites `protected $name` in its source file.
 
 ## `$icon` replaced by the icon setting
 

@@ -261,6 +261,7 @@ The order of the menu, its groups with their names and icons, and the group of e
             'Category',
         ],
     ],
+    '---',
     '#settings' => [
         'name' => _('Settings'),
         'icon' => 'fa-gear',
@@ -269,13 +270,16 @@ The order of the menu, its groups with their names and icons, and the group of e
 ],
 ```
 
+`'---'` draws a divider line, on the root level or inside a group. A divider at the start or the end of a level, or next to another one, is not rendered, so hiding the models around it never leaves a stray line.
+
 The key of a nested group is its path, the `Catalog` group above is `store.catalog` for `$group`. Group names are written in the source language of the administration and translated with gettext; `bootstrap/admin.php` is a gettext source path of the administration. A group without a model to show is not rendered.
 
 The children of a model are shown in its form in the order of its `childs` setting, a list of their basenames; children it does not list follow.
 
 With [`crudadmin/admin-editor`](/admin/model/settings#edit-settings-in-the-administration) installed, **Upraviť menu** in the Editor mode dropdown, or the pencil of the sidebar while editor mode is on, opens the section in a modal:
 
-- models and groups are dragged into place, **Nová skupina** at the end of a group adds a group inside it; groups can be nested three levels deep,
+- models, groups and dividers are dragged into place, **Nová skupina** at the end of a group adds a group inside it; groups can be nested three levels deep,
+- **Oddeľovač** adds a divider at the end of the menu, the trash button of a divider removes it,
 - a click on a name rewrites it in place: the name of a group in the section; the name of a model of `app/` which declares a plain `protected $name` in its own source file is rewritten there, any other model (a package model, an inherited `$name`) gets `models.<Basename>.name` in `bootstrap/admin.php`; a model with a `name()` method shows its name read only,
 - a click on an icon picks another one from the Font Awesome sets of the administration: the icon of a group in the section, the `icon` setting of a model in the `models` section,
 - **Uložiť menu** writes everything at once and the sidebar repaints right away.
