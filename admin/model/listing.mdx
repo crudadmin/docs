@@ -406,7 +406,7 @@ public function getFilterStates()
 }
 ```
 
-`$this` inside `active` is the listed row. More selected filters are combined, see the [`filter` settings](/admin/model/settings#search-filters-and-pagination) to allow only one.
+`$this` inside `active` is the listed row. Only one filter is active at once, `'filter.single' => false` in the [`filter` settings](/admin/model/settings#search-filters-and-pagination) allows combining several of them.
 
 <Warning>
   Declaring `protected $modules` on the model replaces the default modules and filter states stop working. Use `$this->addModule()` instead, see [modules](/admin/model/rules-events#modules).

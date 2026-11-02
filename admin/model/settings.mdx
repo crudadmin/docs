@@ -275,7 +275,7 @@ protected $settings = [
     'pagination.limit' => 50,          // rows per page, 0 does not load rows at all
     'pagination.limits' => [25, 50, 100],
     'pagination.enabled' => false,     // load all rows at once
-    'filter.single' => true,           // only one filter at once
+    'filter.single' => false,          // allow combining several filters, by default only one is active
     'filter.max_buttons' => 3,         // more filters are rendered as a dropdown
 ];
 ```
