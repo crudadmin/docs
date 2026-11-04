@@ -46,7 +46,7 @@ The `#trigger` slot is the element which opens the tooltip. It is wrapped in a `
 | `id` | | id for `v-tooltip` triggers, not needed with the `#trigger` slot |
 | `trigger` | `hover focus` | space separated list of `hover`, `focus` and `click`, like the Bootstrap tooltip |
 | `placement` | `bottom` | `top`, `bottom`, `left` or `right`, the tooltip flips to the other side when it does not fit and stays inside the window |
-| `interactive` | `false` | the pointer can move into the tooltip, its text can be selected and its links and buttons clicked |
+| `interactive` | `true` | the pointer can move into the tooltip, its text can be selected and copied and its links and buttons clicked; `:interactive="false"` closes the tooltip as soon as the pointer leaves the trigger |
 | `delay` | `150` | milliseconds before the tooltip opens on hover or focus |
 | `disabled` | `false` | the tooltip does not open |
 | `tag` | `span` | element wrapping the `#trigger` slot, other attributes of `<Tooltip>` are set on it |
@@ -55,7 +55,7 @@ The `#trigger` slot is the element which opens the tooltip. It is wrapped in a `
 The default slot receives `close`, e.g. for a button inside an interactive tooltip:
 
 ```vue
-<Tooltip trigger="click" interactive>
+<Tooltip trigger="click">
     <template #trigger><button type="button" class="btn btn-sm btn-light">{{ __('Details') }}</button></template>
 
     <template #default="{ close }">
