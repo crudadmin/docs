@@ -77,23 +77,23 @@ A component that does not exist is skipped.
 </Warning>
 
 ## Rendering next to the native input
-{/* feature: field.sub_component */}
+{/* feature: field.subComponent */}
 
-`sub_component` renders the component below the native input instead of replacing it, e.g. to react on the field value.
+`subComponent` renders the component below the native input instead of replacing it, e.g. to react on the field value.
 
 ```php
-'time_from' => 'name:Time from|type:time|date_step:30|sub_component:BranchTimeChange',
+'time_from' => 'name:Time from|type:time|dateStep:30|subComponent:BranchTimeChange',
 ```
 
 A `component` with an empty `<template></template>` behaves the same way: the native input stays and your component runs next to it.
 
 ## Table cell component
-{/* feature: field.column_component */}
+{/* feature: field.columnComponent */}
 
-`column_component` renders the listing cell with your component. The row value is loaded as usual, the `columns.{key}.component` model setting overrides the parameter.
+`columnComponent` renders the listing cell with your component. The row value is loaded as usual, the `columns.{key}.component` model setting overrides the parameter.
 
 ```php
-'quantity' => 'name:Quantity|type:integer|column_component:OrderItemQuantity',
+'quantity' => 'name:Quantity|type:integer|columnComponent:OrderItemQuantity',
 ```
 
 **Tip:** Details of a cell shown on hover, e.g. the orders behind a quantity, belong in a [`<Tooltip>`](/admin/frontend/tooltips). Its content is rendered only when the tooltip opens, also in a table of many rows.

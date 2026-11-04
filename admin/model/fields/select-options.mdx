@@ -190,12 +190,12 @@ Adding an option changes the column on the next `php artisan admin:migrate`.
 It wins over `default`. The column must be a real (not imaginary) field of the related model.
 
 ## Unique options
-{/* feature: field.unique_options */}
+{/* feature: field.uniqueOptions */}
 
-`unique_options` hides options already used by other records displayed in the table, for example to assign every course only once.
+`uniqueOptions` hides options already used by other records displayed in the table, for example to assign every course only once.
 
 ```php
-'course' => 'name:Course|belongsTo:courses,name|unique_options',
+'course' => 'name:Course|belongsTo:courses,name|uniqueOptions',
 ```
 
 The check runs only in the browser and only for loaded rows. Add a `unique` rule for a database guarantee.

@@ -22,7 +22,7 @@ on the field win, so `max:1000` on a string creates `varchar(1000)`.
 | `longeditor` | `longtext` | editor | `hidden` | CKEditor |
 | `gutenberg` | `text` | gutenberg | – | block editor |
 | `integer` | `int` (unsigned when `min` ≥ 0) | `integer` | `integer`, `max:4294967295` | number |
-| `decimal` | `decimal(8,2)` or `decimal_length` | `float` | `numeric` | number |
+| `decimal` | `decimal(8,2)` or `decimalLength` | `float` | `numeric` | number |
 | `checkbox` | `tinyint(1)` | `boolean` | `boolean` | checkbox |
 | `password` | `varchar(255)` | – | `hidden` | password input |
 | `color` | `varchar(7)` | – | `max:7` | color picker |
@@ -69,10 +69,10 @@ A textarea without a length limit. Use `longtext` for content larger than 64 KB.
 A [CKEditor](https://ckeditor.com/) input stored as HTML. Use `longeditor` for a `longtext` column.
 
 ```php
-'content' => 'name:Content|type:editor|editor_height:400',
+'content' => 'name:Content|type:editor|editorHeight:400',
 ```
 
-Editor fields are hidden in the listing table by default, add [`column_visible`](/admin/model/fields/ui#listing-table) to show them.
+Editor fields are hidden in the listing table by default, add [`columnVisible`](/admin/model/fields/ui#listing-table) to show them.
 On the website the value is wrapped in `<div data-crudadmin-editor>...</div>`, which enables inline editing for logged
 administrators. In the administration and in console the raw HTML is returned.
 
@@ -102,10 +102,10 @@ The value is cast to `int`. The column is unsigned when `min` is `0` or greater,
 
 ```php
 'price' => 'name:Price|type:decimal|min:0|required',
-'weight' => 'name:Weight (kg)|type:decimal|decimal_length:10,3',
+'weight' => 'name:Weight (kg)|type:decimal|decimalLength:10,3',
 ```
 
-The column is `decimal(8,2)` unless [`decimal_length`](/admin/model/fields/database#decimal-precision) is set. Values are rounded to the scale by the database
+The column is `decimal(8,2)` unless [`decimalLength`](/admin/model/fields/database#decimal-precision) is set. Values are rounded to the scale by the database
 and cast to `float`.
 
 ## Checkbox

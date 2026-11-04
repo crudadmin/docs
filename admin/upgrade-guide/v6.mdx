@@ -7,7 +7,7 @@ icon: "arrow-right-left"
 
 ## Upgrade commands
 
-- The `admin:upgrade` command and its steps (`admin:upgrade:config`, `:settings`, `:icons`, `:navigation`, `:dates`) rewrite source files. The last step, `admin:upgrade:cache`, only reports closures in config files and `env()` outside them, which have to be changed by hand; it fails while any is left. Run them in a local working tree and commit the result; in the `production` environment they refuse to run unless `--force` is passed. `admin:upgrade --force` forwards the option to every step.
+- The `admin:upgrade` command and its steps (`admin:upgrade:config`, `:settings`, `:fields`, `:icons`, `:navigation`, `:dates`) rewrite source files. The last step, `admin:upgrade:cache`, only reports closures in config files and `env()` outside them, which have to be changed by hand; it fails while any is left. Run them in a local working tree and commit the result; in the `production` environment they refuse to run unless `--force` is passed. `admin:upgrade --force` forwards the option to every step.
 
 ## Modals and toasts moved to @crudadmin/helpers
 
@@ -45,7 +45,7 @@ Breaking change for every custom admin component that opens a modal or a toast. 
 - Use column snapshots instead of new `columns.*.before` / `columns.*.after` declarations on field columns. A virtual column still needs `before` / `after`, it has no field to anchor it. Run `admin:upgrade:settings --dry-run`, then `admin:upgrade:settings` to move supported literals and convert the ordering. Resolve reported dynamic expressions manually.
 - Explicit column visibility overrides can reveal `hidden` fields; snapshots retain shared visibility and order, while personal preferences remain above them. Password and inaccessible columns remain excluded.
 - The table heading `title.rows` is an editor setting too, next to `title.create` and `title.update`: `admin:upgrade:settings` moves it into the file and the heading of the table has its own pencil.
-- `columns.*.name` now takes precedence over a field's `column_name`, so editor changes also apply to fields with a custom column label.
+- `columns.*.name` now takes precedence over a field's `columnName`, so editor changes also apply to fields with a custom column label.
 - Editing requires full superadmin access, `APP_DEBUG=true` and a non-production environment. Production uses the deployed file without exposing the editor.
 - The editor mode is the separate development package `crudadmin/admin-editor`: run `composer require --dev crudadmin/admin-editor`. Without it the administration has no editor mode, no pencils and no settings endpoints; `bootstrap/admin.php` is still read. `config('admin_editor.enabled') = false` turns it off in a project that has it installed.
 - The endpoints `GET|PUT /admin/api/models/{table}/settings` (route names `admin.models.settings.*`) and `Admin\Controllers\Dev\ModelSettingsController` moved into the package, the controller is `AdminEditor\Controllers\ModelSettingsController` and its gate `AdminEditor\Editor::available()`.
@@ -377,7 +377,7 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 ## Removed columns.*.title
 
 - Removed translation support for `columns.*.title`; replace it with `columns.*.name` in model settings (for example, `columns.price.name`).
-- `title` did not change table headers. `name` sets the column header and remains translatable; a field's `column_name` takes precedence.
+- `title` did not change table headers. `name` sets the column header and remains translatable; a field's `columnName` takes precedence.
 
 ## Removed grid.header
 
@@ -404,6 +404,32 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 - Replace `keepInRequest` with `allowInput` in field definitions, including array notation. The old name is no longer supported.
 - Behavior is unchanged: `allowInput` accepts submitted values for `removeFromForm`, `invisible` and `disabled` fields on create and update. Validation still applies.
 - Without the replacement, these values are ignored; the obsolete parameter may also cause validation errors.
+
+## Field parameters in camelCase
+
+- Parameters of CrudAdmin are written in camelCase, validation rules keep snake_case like in Laravel (`required_if`, `date_format`, `unique_json`, `date_format_multiple`). The old names below are no longer supported:
+
+| Old | New |
+| --- | --- |
+| `inaccessible_column` | `inaccessibleColumn` |
+| `column_editable` | `columnEditable` |
+| `column_visible` | `columnVisible` |
+| `column_present` | `columnPresent` |
+| `column_component` | `columnComponent` |
+| `column_name` | `columnName` |
+| `sub_component`, `component_sub` | `subComponent` |
+| `unique_options` | `uniqueOptions` |
+| `editor_height` | `editorHeight` |
+| `phone_link` | `phoneLink` |
+| `date_step` | `dateStep` |
+| `decimal_length` | `decimalLength` |
+| `unique_index` | `uniqueIndex` |
+| `required_with_values` | `requiredWithValues` |
+
+- Rename them everywhere: string and array notation, conditions (`inaccessibleColumnIf`, `…IfNot`, `…IfIn`, `…IfNotIn`), `custom_rules`, field mutations, `hasFieldParam()` / `getFieldParam()` calls, reads such as `$field['column_name']` and custom Vue components reading `field.column_component`. The alias `component_sub` is gone, use `subComponent`.
+- Behavior is unchanged. An old name is passed to the Laravel validator as an unknown rule and the parameter has no effect (the column is listed again, the decimal column gets the default `8,2` precision on the next migration, etc.).
+- `php artisan admin:upgrade:fields` renames them in string literals of the PHP files of `app/` and `config/` (`--path` for other directories). Field keys named like a parameter and other texts stay untouched. A `'column_name'` string standing alone is only reported, it may also be a database column. Vue and JavaScript files of `resources/` are reported too, change them by hand. `admin:upgrade` runs the step after `admin:upgrade:settings`.
+- Packages built on CrudAdmin (`crudadmin/eshop`, `crudadmin/invoices`, `crudadmin/helpers`) use the new names, update them together with `crudadmin/crudadmin`.
 
 ## Replaced settings.keyName with $primaryKey
 
@@ -593,7 +619,7 @@ CrudAdmin 6 moves configuration properties that share a name with a value of the
 - Administration requests no longer rebuild fields of all models. Rebuild them with `$model->getFields(null, true)` only if they depend on something else than the administrator, e.g. the session.
 - Removed field parameters `inFrontend` and `inConsole`. Add frontend rules directly into the validation of your frontend request, and console only parameters into the field definition. `inAdmin` stays.
 - Avoid `admin()` and `admin()->hasAdminAccess()` in model definitions (`fields()`, groups, `mutateFields()`). Use the rules `hasFullAccess`, `hasNotFullAccess`, `hasAccess` and `hasNotAccess` on fields and on group attributes (`Group::attributes()`, `Group::add()`) instead, e.g. `(admin()?->hasAdminAccess() ? '' : '|hideFromForm')` becomes `|hasNotFullAccess:hideFromForm` and `->attributes($isAdmin ? '' : 'removeField')` becomes `->attributes('hasNotFullAccess:removeField')`. New rules `hasFullAccess` and `hasNotFullAccess` apply parameters for super administrators or for everybody else.
-- Rules only add parameters. A parameter which was turned off for super administrators (`'hidden' => $isAdmin ? false : true` inside a hidden group) is replaced by an opposite parameter, e.g. `hasFullAccess:column_visible`.
+- Rules only add parameters. A parameter which was turned off for super administrators (`'hidden' => $isAdmin ? false : true` inside a hidden group) is replaced by an opposite parameter, e.g. `hasFullAccess:columnVisible`.
 - Models whose `fields()` still call `admin()` are detected and built again for the authenticated administrator in every administration request; the compiled cache holds them as without the administrator. The administrator read by `auth()->user()`, `request()->user()` or own helpers is not detected, use `admin()` or permission parameters.
 - `admin()` returns `null` while fields are cached: when the relations tree and the compiled cache are built and while a model boots.
 - Permission parameters must not add relations (`belongsTo`, `belongsToMany`). Relations are built from fields without the administrator.
@@ -713,9 +739,9 @@ The models set is keyed by class name and ordered by the administration, not by 
 
 ## Editing in the table
 
-- A `column_editable` cell is no longer an input all the time. Cells show their values, a cell switches to its field by the pencil shown on its hover and the whole column by the pencil of its header, so long tables render without a form input in every row.
-- Every column of a field editable in the form can be switched now, not only `column_editable` ones. `column_editable` keeps the pencil of the header visible; turn a column off with `column_editable:false` or the `columns.{key}.editable => false` setting. Columns of `readonly`, `disabled`, `removeFromForm`, `inaccessible` and `invisible` fields, columns with a column component, editors, `json`, `file` and `radio` fields, fields with a form `component` or `sub_component` and `multiple` dates are never switched.
-- A click on a cell of a `column_editable` column opens the record like any other cell, unless the cell is switched to its field.
+- A `columnEditable` cell is no longer an input all the time. Cells show their values, a cell switches to its field by the pencil shown on its hover and the whole column by the pencil of its header, so long tables render without a form input in every row.
+- Every column of a field editable in the form can be switched now, not only `columnEditable` ones. `columnEditable` keeps the pencil of the header visible; turn a column off with `columnEditable:false` or the `columns.{key}.editable => false` setting. Columns of `readonly`, `disabled`, `removeFromForm`, `inaccessible` and `invisible` fields, columns with a column component, editors, `json`, `file` and `radio` fields, fields with a form `component` or `subComponent` and `multiple` dates are never switched.
+- A click on a cell of a `columnEditable` column opens the record like any other cell, unless the cell is switched to its field.
 
 ## Indexes of columns turning into JSON
 

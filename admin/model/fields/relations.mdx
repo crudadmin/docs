@@ -276,12 +276,12 @@ In a model opened inside a parent form, options can be filtered by a column of t
 ```
 
 ## Required only with options
-{/* feature: field.required_with_values */}
+{/* feature: field.requiredWithValues */}
 
-`required_with_values` makes a select required only when it offers some options, typically together with `filterBy`.
+`requiredWithValues` makes a select required only when it offers some options, typically together with `filterBy`.
 
 ```php
-'street' => 'name:Street|belongsTo:streets,name|filterBy:city|required_with_values',
+'street' => 'name:Street|belongsTo:streets,name|filterBy:city|requiredWithValues',
 ```
 
 The form sends a hidden `$required_street_id` flag when options exist, the backend then adds the `required` rule.

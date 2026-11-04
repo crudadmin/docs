@@ -7,7 +7,7 @@ CrudAdmin generates the administration, the forms, the validation and the databa
 - Create admin models with `php artisan admin:model Name`, do not write the class by hand. Use the other generators too (`admin:button`, `admin:rule`, `admin:module`, `admin:layout`, `admin:component`, `admin:request`, `admin:export`).
 - The database follows the `fields()` of admin models. Never write Laravel migrations for tables of admin models. Run `php artisan admin:migrate` after every change of fields or of parameters which create columns.
 - Do not write relation methods, `$fillable` or `$casts` for fields. CrudAdmin builds them from the fields; calling a method named after the related model binds the relation, e.g. `$article->gallery`.
-- Prefer the string notation of fields: parameters separated by `|`, mixed with Laravel validation rules.
+- Prefer the string notation of fields: parameters separated by `|`, mixed with Laravel validation rules. CrudAdmin parameters are camelCase (`columnVisible`, `decimalLength`), validation rules snake_case (`required_if`, `date_format`). snake_case names of CrudAdmin parameters (`column_visible`) are from older versions and do nothing.
 - Labels (`$name`, `$title`, field `name`, `title`, `placeholder`) are literal gettext source messages, not Laravel translation keys.
 - Inside an admin model `$this->name` and `$this->title` are model parameters. Read a column with the same name through `$this->getAttribute('name')`.
 - Before using a parameter, field type or helper, read the matching `crudadmin-*` skill. Do not guess parameter names from other admin panels.

@@ -42,10 +42,10 @@ public function fields()
 </ResponseField>
 
 `name`, `title` and `placeholder` use literal gettext source messages, for example `name:Cena`. Laravel translation keys such as `catalog.fields.price` or `admin::admin.key` are no longer resolved.
-All labels, including `tooltip` and `column_name`, are also collected for [Gettext translations](/admin/model/localization).
+All labels, including `tooltip` and `columnName`, are also collected for [Gettext translations](/admin/model/localization).
 
 ## Form helpers
-{/* feature: field.counter, field.editor_height */}
+{/* feature: field.counter, field.editorHeight */}
 
 <ResponseField name="counter">
   Displays a `length/max` character counter below the input. Combine it with `max`.
@@ -53,32 +53,32 @@ All labels, including `tooltip` and `column_name`, are also collected for [Gette
   `name:Perex|type:text|max:160|counter`
 </ResponseField>
 
-<ResponseField name="editor_height">
+<ResponseField name="editorHeight">
   The height of an `editor` field in pixels.
 
-  `name:Content|type:editor|editor_height:400`
+  `name:Content|type:editor|editorHeight:400`
 </ResponseField>
 
 ## Listing table
-{/* feature: field.limit, field.orderBy, field.phone_link, field.column_name, field.column_visible, field.column_present, field.column_editable, field.unsearchable */}
+{/* feature: field.limit, field.orderBy, field.phoneLink, field.columnName, field.columnVisible, field.columnPresent, field.columnEditable, field.unsearchable */}
 
 ```php
 public function fields()
 {
     return [
         'name' => 'name:Product|limit:60|orderBy:asc',
-        'quantity' => 'name:Quantity|type:integer|required|column_editable',
-        'supplier_code' => 'name:Supplier code|hidden|column_present',
+        'quantity' => 'name:Quantity|type:integer|required|columnEditable',
+        'supplier_code' => 'name:Supplier code|hidden|columnPresent',
         'note' => 'name:Internal note|type:text|limit:0|unsearchable',
     ];
 }
 ```
 
-<ResponseField name="column_name">
+<ResponseField name="columnName">
   A different column title in the listing and in the table export than the field label in the form.
   It wins over the `columns.{key}.name` model setting.
 
-  `column_name:Price`
+  `columnName:Price`
 </ResponseField>
 
 <ResponseField name="limit">
@@ -94,24 +94,24 @@ public function fields()
   `orderBy:asc` or `orderBy:desc`
 </ResponseField>
 
-<ResponseField name="column_visible">
+<ResponseField name="columnVisible">
   Shows the column in the listing by default even when the field is `hidden`. It also adds a `belongsToMany` relation, which has no database column, to the listing.
 
-  `name:Warehouses|belongsToMany:warehouses,name|column_visible`
+  `name:Warehouses|belongsToMany:warehouses,name|columnVisible`
 </ResponseField>
 
-<ResponseField name="column_present">
+<ResponseField name="columnPresent">
   Loads the value of a `hidden` field into the listing rows without showing the column, so a [column component](/admin/model/fields/components#table-cell-component) or a button can use it.
 
-  `name:Carton|belongsTo:cartons,:ean|hidden|column_present`
+  `name:Carton|belongsTo:cartons,:ean|hidden|columnPresent`
 </ResponseField>
 
-<ResponseField name="column_editable">
-  Every column of a field the user can edit in the form can be switched to that field in the table: a cell by the pencil shown on its hover, the whole column by the pencil of its header. A change saves only this column and is validated by the rules of the field. Columns of `readonly`, `disabled`, `removeFromForm`, `inaccessible` or `invisible` fields, columns with a [column component](/admin/model/fields/components#table-cell-component), editors, `json` and `file` fields, fields with their own form `component` or `sub_component` and fields drawn as a large inline component (a `radio`, `multiple` dates) are left out.
+<ResponseField name="columnEditable">
+  Every column of a field the user can edit in the form can be switched to that field in the table: a cell by the pencil shown on its hover, the whole column by the pencil of its header. A change saves only this column and is validated by the rules of the field. Columns of `readonly`, `disabled`, `removeFromForm`, `inaccessible` or `invisible` fields, columns with a [column component](/admin/model/fields/components#table-cell-component), editors, `json` and `file` fields, fields with their own form `component` or `subComponent` and fields drawn as a large inline component (a `radio`, `multiple` dates) are left out.
 
-  `column_editable` keeps the pencil of the header visible, otherwise it appears on the hover of the header. `column_editable:false` turns the switching off for the column, the same as the [`columns.{key}.editable`](/admin/model/settings#columns) setting.
+  `columnEditable` keeps the pencil of the header visible, otherwise it appears on the hover of the header. `columnEditable:false` turns the switching off for the column, the same as the [`columns.{key}.editable`](/admin/model/settings#columns) setting.
 
-  `name:Price|type:integer|required|column_editable`
+  `name:Price|type:integer|required|columnEditable`
 </ResponseField>
 
 <ResponseField name="unsearchable">
@@ -120,10 +120,10 @@ public function fields()
   `name:Internal note|type:text|unsearchable`
 </ResponseField>
 
-<ResponseField name="phone_link">
+<ResponseField name="phoneLink">
   Renders the value of a text column as a clickable `tel:` link. Fields of type `phone` are always rendered as a link.
 
-  `name:Phone|phone_link`
+  `name:Phone|phoneLink`
 </ResponseField>
 
 Hiding columns and removing them from the column chooser is described in [visibility and access](/admin/model/fields/visibility#listing-columns).

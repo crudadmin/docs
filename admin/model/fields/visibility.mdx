@@ -8,7 +8,7 @@ Fields can be hidden from the listing table, hidden or removed from the form, ma
 | Parameter | Listing column | Form | Posted value saved |
 | --- | --- | --- | --- |
 | `hidden` | hidden | visible | yes |
-| `inaccessible_column` | removed from the column chooser | visible | yes |
+| `inaccessibleColumn` | removed from the column chooser | visible | yes |
 | `hideFromForm` | visible | hidden, still submitted | yes |
 | `removeFromForm` | visible | not rendered | no |
 | `invisible` | hidden | not rendered | no |
@@ -17,21 +17,21 @@ Fields can be hidden from the listing table, hidden or removed from the form, ma
 | `readonly` | visible | readonly input | on create only |
 
 ## Listing columns
-{/* feature: field.hidden, field.inaccessible_column */}
+{/* feature: field.hidden, field.inaccessibleColumn */}
 
 <ResponseField name="hidden">
   The column is not loaded into the listing table. Users can still enable it in the column chooser, and the field stays in the form.
   Fields of type `editor`, `longeditor`, `password` and `json` are hidden by default.
 
-  Combine it with [`column_visible`](/admin/model/fields/ui#listing-table) to show the column anyway, or with `column_present` to load the value for your own column component without showing the column.
+  Combine it with [`columnVisible`](/admin/model/fields/ui#listing-table) to show the column anyway, or with `columnPresent` to load the value for your own column component without showing the column.
 
   ```php
   'note' => 'name:Internal note|type:text|hidden',
-  'product_id' => 'name:Product|belongsTo:products,:name - :ean|hidden|column_present',
+  'product_id' => 'name:Product|belongsTo:products,:name - :ean|hidden|columnPresent',
   ```
 </ResponseField>
 
-<ResponseField name="inaccessible_column">
+<ResponseField name="inaccessibleColumn">
   The column is removed from the listing and from the column chooser. The field stays in the form and its value is saved.
 </ResponseField>
 
@@ -109,9 +109,9 @@ Fields can be hidden from the listing table, hidden or removed from the form, ma
 </ResponseField>
 
 ## Conditional parameters
-{/* feature: field.hideFromForm, field.removeFromForm, field.invisible, field.inaccessible, field.inaccessible_column, field.readonly, field.disabled, field.visibleField */}
+{/* feature: field.hideFromForm, field.removeFromForm, field.invisible, field.inaccessible, field.inaccessibleColumn, field.readonly, field.disabled, field.visibleField */}
 
-Parameters `hideFromForm`, `visibleField`, `removeFromForm`, `invisible`, `inaccessible`, `inaccessible_column`, `readonly` and `disabled`
+Parameters `hideFromForm`, `visibleField`, `removeFromForm`, `invisible`, `inaccessible`, `inaccessibleColumn`, `readonly` and `disabled`
 accept a condition evaluated live in the form while the user edits it. Add one of the postfixes:
 
 | Postfix | Applies when | Example |

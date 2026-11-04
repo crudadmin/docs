@@ -121,19 +121,23 @@ Always use snake_case keys. The original camelCase key is not recognised in requ
 
 Every parameter which is not an admin parameter is passed to the Laravel validator as a rule, see [validation rules](/admin/model/fields/validation). The admin parameters are documented on these pages:
 
+<Note>
+The case of a parameter tells its kind. Parameters of CrudAdmin are written in camelCase (`columnVisible`, `hideFromForm`, `decimalLength`), validation rules in snake_case like in Laravel (`required_if`, `date_format`, `unique_json`, `date_format_multiple`). snake_case names of CrudAdmin parameters from older versions (`column_visible`) are not recognised any more, see the [upgrade guide](/admin/upgrade-guide/v6#field-parameters-in-camelcase).
+</Note>
+
 | Page | Parameters |
 | --- | --- |
 | [Field types](/admin/model/fields/types) | `type`, `imaginary` |
-| [Select options](/admin/model/fields/select-options) | `options`, `option`, `multiple`, `enum`, `defaultByOption`, `unique_options` |
-| [Relation fields](/admin/model/fields/relations) | `belongsTo`, `belongsToMany`, `migrateToPivot`, `async`, `filterBy`, `fillBy`, `canAdd`, `canEdit`, `canView`, `canList`, `hasAccessFilter`, `required_with_values` |
-| [Dates and times](/admin/model/fields/dates) | `date_format`, `date_step`, `default:CURRENT_TIMESTAMP`, `multiple` |
+| [Select options](/admin/model/fields/select-options) | `options`, `option`, `multiple`, `enum`, `defaultByOption`, `uniqueOptions` |
+| [Relation fields](/admin/model/fields/relations) | `belongsTo`, `belongsToMany`, `migrateToPivot`, `async`, `filterBy`, `fillBy`, `canAdd`, `canEdit`, `canView`, `canList`, `hasAccessFilter`, `requiredWithValues` |
+| [Dates and times](/admin/model/fields/dates) | `date_format`, `dateStep`, `default:CURRENT_TIMESTAMP`, `multiple` |
 | [File uploads](/admin/model/fields/uploads) | `image`, `multiple`, `multirows`, `private`, `resize` |
 | [Validation rules](/admin/model/fields/validation) | `required`, `null`, `max`, `min`, `unsigned`, `confirmed`, `extensions`, `unique_json`, `required_if`, `sometimes` |
-| [Visibility and access](/admin/model/fields/visibility) | `hidden`, `invisible`, `inaccessible`, `inaccessible_column`, `hideFromForm`, `removeFromForm`, `hideOnCreate`, `hideOnUpdate`, `readonly`, `disabled`, `allowInput`, `hasAccess`, `hasNotAccess`, `inAdmin`, `hasFullAccess`, `hasNotFullAccess` |
-| [Labels and listing](/admin/model/fields/ui) | `name`, `title`, `placeholder`, `tooltip`, `counter`, `editor_height`, `column_name`, `limit`, `orderBy`, `column_visible`, `column_present`, `column_editable`, `unsearchable`, `phone_link` |
-| [Custom components](/admin/model/fields/components) | `component`, `sub_component`, `column_component` |
+| [Visibility and access](/admin/model/fields/visibility) | `hidden`, `invisible`, `inaccessible`, `inaccessibleColumn`, `hideFromForm`, `removeFromForm`, `hideOnCreate`, `hideOnUpdate`, `readonly`, `disabled`, `allowInput`, `hasAccess`, `hasNotAccess`, `inAdmin`, `hasFullAccess`, `hasNotFullAccess` |
+| [Labels and listing](/admin/model/fields/ui) | `name`, `title`, `placeholder`, `tooltip`, `counter`, `editorHeight`, `columnName`, `limit`, `orderBy`, `columnVisible`, `columnPresent`, `columnEditable`, `unsearchable`, `phoneLink` |
+| [Custom components](/admin/model/fields/components) | `component`, `subComponent`, `columnComponent` |
 | [Translatable fields](/admin/model/fields/localization) | `locale` |
-| [Database columns](/admin/model/fields/database) | `index`, `unique_index`, `fulltext`, `default`, `decimal_length`, `encrypted` |
+| [Database columns](/admin/model/fields/database) | `index`, `uniqueIndex`, `fulltext`, `default`, `decimalLength`, `encrypted` |
 
 Fields can be arranged into groups and tabs, and fields of an existing model can be changed with `mutateFields()`, see [groups and tabs](/admin/model/fields/groups).
 
@@ -155,7 +159,7 @@ class Money extends MutationRule
         if (isset($field['money'])) {
             $field['type'] = 'decimal';
             $field['min'] = 0;
-            $field['column_component'] = 'MoneyColumn';
+            $field['columnComponent'] = 'MoneyColumn';
         }
 
         return $field;

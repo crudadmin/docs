@@ -12,11 +12,11 @@ description: "Date, time, datetime and timestamp fields, their formats, time pic
 ```
 
 ```php Time
-'opens_at' => 'name:Opens at|type:time|date_step:30'
+'opens_at' => 'name:Opens at|type:time|dateStep:30'
 ```
 
 ```php Date and time
-'starts_at' => 'name:Starts at|type:datetime|date_step:15'
+'starts_at' => 'name:Starts at|type:datetime|dateStep:15'
 ```
 
 ```php Timestamp
@@ -37,12 +37,12 @@ description: "Date, time, datetime and timestamp fields, their formats, time pic
 - Columns are nullable unless the field is `required`, and invalid values are refused by validation.
 
 ## Time picker step
-{/* feature: field.date_step */}
+{/* feature: field.dateStep */}
 
-`date_step` sets the minutes step of the time picker of `datetime`, `timestamp` and `time` fields. The default is 15 minutes, 30 for multiple times. Saved values are not rounded.
+`dateStep` sets the minutes step of the time picker of `datetime`, `timestamp` and `time` fields. The default is 15 minutes, 30 for multiple times. Saved values are not rounded.
 
 ```php
-'starts_at' => 'name:Starts at|type:datetime|date_step:5',
+'starts_at' => 'name:Starts at|type:datetime|dateStep:5',
 ```
 
 ## Current date as default
@@ -51,7 +51,7 @@ description: "Date, time, datetime and timestamp fields, their formats, time pic
 `default:CURRENT_TIMESTAMP` prefills the current date and time in the create form. It is also the column default of `date`, `datetime` and `timestamp` columns, `time` columns get no database default.
 
 ```php
-'created_on' => 'name:Created at|type:datetime|default:CURRENT_TIMESTAMP|column_visible',
+'created_on' => 'name:Created at|type:datetime|default:CURRENT_TIMESTAMP|columnVisible',
 ```
 
 ## Multiple dates
@@ -61,7 +61,7 @@ description: "Date, time, datetime and timestamp fields, their formats, time pic
 
 ```php
 'holidays' => 'name:Holidays|type:date|multiple',
-'opening_hours' => 'name:Opening hours|type:time|multiple|date_step:30',
+'opening_hours' => 'name:Opening hours|type:time|multiple|dateStep:30',
 ```
 
 `date` values are stored as `Y-m-d` and `time` values as `H:i:s`. `datetime` and `timestamp` do not support `multiple`, the parameter is ignored and the field stays a single value field.

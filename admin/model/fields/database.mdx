@@ -6,15 +6,15 @@ description: "Indexes, default values, decimal precision, encrypted columns and 
 The column type follows the [field type](/admin/model/fields/types). These parameters change the column itself.
 
 ## Indexes
-{/* feature: field.index, field.unique_index, field.fulltext */}
+{/* feature: field.index, field.uniqueIndex, field.fulltext */}
 
 ```php
 public function fields()
 {
     return [
         'status' => 'name:Status|type:select|options:new,paid|index',
-        'sku' => 'name:SKU|required|unique_index',
-        'number' => 'name:Number|required|unique_index:warehouse_id',
+        'sku' => 'name:SKU|required|uniqueIndex',
+        'number' => 'name:Number|required|uniqueIndex:warehouse_id',
         'name' => 'name:Name|fulltext',
         'description' => 'name:Description|type:text|fulltext',
     ];
@@ -27,10 +27,10 @@ public function fields()
   Long index names are shortened automatically to fit the 64 character MySQL limit.
 </ResponseField>
 
-<ResponseField name="unique_index">
-  Adds a unique index on the column. `unique_index:order_id` creates a unique combination with another column, `unique_index:order_id,size` with several columns, the field column first. The other columns may be columns of relations, e.g. `order_id` of [`$belongsToModel`](/admin/model/tree#tree-structured-models) or of a `belongsTo` field. It can be combined with `index` on the same field.
+<ResponseField name="uniqueIndex">
+  Adds a unique index on the column. `uniqueIndex:order_id` creates a unique combination with another column, `uniqueIndex:order_id,size` with several columns, the field column first. The other columns may be columns of relations, e.g. `order_id` of [`$belongsToModel`](/admin/model/tree#tree-structured-models) or of a `belongsTo` field. It can be combined with `index` on the same field.
 
-  A `belongsTo` field gets no index from these parameters, its foreign key indexes it. Put the combination on another field: `'name' => 'name:Name|required|unique_index:warehouse_id'` with a `warehouse` field.
+  A `belongsTo` field gets no index from these parameters, its foreign key indexes it. Put the combination on another field: `'name' => 'name:Name|required|uniqueIndex:warehouse_id'` with a `warehouse` field.
 </ResponseField>
 
 <ResponseField name="fulltext">
@@ -38,7 +38,7 @@ public function fields()
 </ResponseField>
 
 <Note>
-  Removing `index` or `unique_index` from a field does not drop an existing index.
+  Removing `index` or `uniqueIndex` from a field does not drop an existing index.
 </Note>
 
 ## Default value
@@ -59,16 +59,16 @@ public function fields()
 - Date fields accept [`default:CURRENT_TIMESTAMP`](/admin/model/fields/dates#current-date-as-default).
 
 ## Decimal precision
-{/* feature: field.decimal_length */}
+{/* feature: field.decimalLength */}
 
-`decimal_length` sets the precision and the scale of a decimal column, `decimal(8,2)` by default. The step of the form input follows the scale.
+`decimalLength` sets the precision and the scale of a decimal column, `decimal(8,2)` by default. The step of the form input follows the scale.
 
 ```php
-'price' => 'name:Price|type:decimal|decimal_length:10,2|min:0|required',
-'weight' => 'name:Weight (kg)|type:decimal|decimal_length:8,3',
+'price' => 'name:Price|type:decimal|decimalLength:10,2|min:0|required',
+'weight' => 'name:Weight (kg)|type:decimal|decimalLength:8,3',
 ```
 
-`decimal_length:10:3` is accepted as well.
+`decimalLength:10:3` is accepted as well.
 
 ## Encrypted values
 {/* feature: field.encrypted */}
