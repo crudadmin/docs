@@ -111,17 +111,17 @@ Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is r
 |---|---|---|
 | `default` | floating white cards with soft shadows | yes |
 | `compact` | the default with less air: denser cards, fields, buttons, table rows and menu items; type sizes of the tables and the menu stay | yes |
-| `classic` | the colors and the style of CrudAdmin 5: graphite text, bright status colors, cards drawn by a hairline, smaller radii, the menu at the edge of the window | no, the admin stays light and the toggle is hidden |
-| `pop` | colourful neo-brutalism: thick black outlines with hard offset shadows, a lavender canvas with blobs of colour, a yellow menu, mint table headers, pink actions, monospaced type | no, the admin stays light and the toggle is hidden |
-| `adminlte` | the look of CrudAdmin 1 on AdminLTE 2 (skin-blue): a dark menu at the edge of the window with the logo in a blue block, a blue bar across the top, the page title under it, square white boxes with a coloured top border, Source Sans (bundled, downloaded only by this theme) | no, the admin stays light and the toggle is hidden |
-| `greenland` | a calmer neo-brutalism in greens: outlines with short hard shadows, a forest ink, mint surfaces, a sage menu, emerald actions, set in Bricolage Grotesque (bundled, downloaded only by this theme) | no, the admin stays light and the toggle is hidden |
+| `classic` | the colors and the style of CrudAdmin 5: graphite text, bright status colors, cards drawn by a hairline, smaller radii, the menu at the edge of the window | no, the admin stays light, the toggle shows a palette |
+| `pop` | colourful neo-brutalism: thick black outlines with hard offset shadows, a lavender canvas with blobs of colour, a yellow menu, mint table headers, pink actions, monospaced type | no, the admin stays light, the toggle shows a palette |
+| `adminlte` | the look of CrudAdmin 1 on AdminLTE 2 (skin-blue): a dark menu at the edge of the window with the logo in a blue block, a blue bar across the top, the page title under it, square white boxes with a coloured top border, Source Sans (bundled, downloaded only by this theme) | no, the admin stays light, the toggle shows a palette |
+| `greenland` | a calmer neo-brutalism in greens: outlines with short hard shadows, a forest ink, mint surfaces, a sage menu, emerald actions, set in Bricolage Grotesque (bundled, downloaded only by this theme) | no, the admin stays light, the toggle shows a palette |
 
-The resolved theme is the `data-theme` attribute of `<html>`. In [editor mode](/admin/model/settings) the **Theme** item of the editor dropdown switches the theme at once, only in that browser: it is kept in the local storage (`theme` of the persisted `header` store) and wins over the config there. The config itself is not changed.
+The resolved theme is the `data-theme` attribute of `<html>`. Hovering the sun / moon toggle in the header opens a menu with **Light mode**, **Dark mode** and the **Theme** row, whose list of themes switches the theme at once, only in that browser: it is kept in the local storage (`theme` of the persisted `header` store) and wins over the config there. The config itself is not changed. A theme without a dark scheme shows a palette in place of the sun / moon, the button then only opens the menu.
 
 ### Own theme of a project
 {/* feature: config.appearance.themes */}
 
-A project adds a theme of its own without a build: a stylesheet listed in `appearance.styles` styles a theme name under `[data-theme='name']`, and `appearance.themes` registers that name, so the theme switch of the editor dropdown offers it.
+A project adds a theme of its own without a build: a stylesheet listed in `appearance.styles` styles a theme name under `[data-theme='name']`, and `appearance.themes` registers that name, so the theme menu in the header offers it.
 
 ```php config/admin.php
 'appearance' => [
@@ -139,7 +139,7 @@ A project adds a theme of its own without a build: a stylesheet listed in `appea
 ],
 ```
 
-`'brand' => true` or `false` is the short form, the name is then the key. A theme without a dark scheme keeps the admin light and hides the sun / moon toggle.
+`'brand' => true` or `false` is the short form, the name is then the key. A theme without a dark scheme keeps the admin light, the toggle shows a palette and only opens the theme menu.
 
 The stylesheet overrides the [design tokens](#color-scheme-and-design-tokens) of the theme. Selectors reach the parts a token does not cover; prefix them with the theme, so the other themes stay untouched:
 
@@ -174,7 +174,7 @@ The stylesheets of `appearance.styles` are loaded for signed-in administrators, 
 ### Color scheme and design tokens
 {/* feature: config.appearance.color_scheme, config.appearance.logo_dark */}
 
-`appearance.color_scheme` sets the scheme an administrator gets until they switch it with the sun / moon toggle in the header. The choice is kept in the browser (`colorScheme` of the persisted `header` store) and wins over the config. The resolved scheme is the `data-bs-theme` attribute of `<html>` (`light` or `dark`), Bootstrap switches its own colors with it.
+`appearance.color_scheme` sets the scheme an administrator gets until they switch it with the sun / moon toggle in the header, or with the light and dark rows of the menu opened by hovering it. The choice is kept in the browser (`colorScheme` of the persisted `header` store) and wins over the config. The resolved scheme is the `data-bs-theme` attribute of `<html>` (`light` or `dark`), Bootstrap switches its own colors with it.
 
 Every color, spacing, size, radius, font size and shadow of the admin is a CSS custom property, so a project changes the look with a stylesheet listed in `appearance.styles`, without a build. The admin declares its tokens without specificity (`:where(:root)`), a plain `:root` block of the project always wins:
 
