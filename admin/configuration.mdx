@@ -40,7 +40,7 @@ With a larger number of admin models it helps to group the modules. Groups, thei
 The `groups` config key of older versions is moved there by `php artisan admin:upgrade:navigation`. Packages still merge their groups into `config('admin.groups')`; such a group is used when the navigation section does not name it, and a group key without any definition is displayed as its key.
 
 ### Branding
-{/* feature: config.appearance.logo, config.appearance.footer, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.theme, config.appearance.color_scheme, config.appearance.logo_dark, config.appearance.favicon, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
+{/* feature: config.appearance.logo, config.appearance.footer, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.theme, config.appearance.theme_switch, config.appearance.color_scheme, config.appearance.logo_dark, config.appearance.favicon, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
 
 ```php config/admin.php
 'appearance' => [
@@ -68,6 +68,9 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
     'themes' => [
         'brand' => ['name' => 'Brand', 'dark' => false],
     ],
+
+    // false keeps everybody on appearance.theme, the theme menu in the header is hidden
+    'theme_switch' => true,
 
     // light, dark, or auto following the system of the administrator (default)
     'color_scheme' => 'auto',
@@ -103,7 +106,7 @@ The `groups` config key of older versions is moved there by `php artisan admin:u
 Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is rendered when it exists. The default dashboard shows the demo of all admin components while `appearance.demo_components` is on, see [UI components](/admin/frontend/vue#ui-components). Registering Vue components from your scripts is described in [Vue app](/admin/frontend/vue).
 
 ### Themes
-{/* feature: config.appearance.theme */}
+{/* feature: config.appearance.theme, config.appearance.theme_switch */}
 
 `appearance.theme` picks one of the themes the admin ships. They differ only in their design tokens, the layout is the same:
 
@@ -117,6 +120,8 @@ Without `appearance.dashboard`, `resources/views/admin/dashboard.blade.php` is r
 | `greenland` | a calmer neo-brutalism in greens: outlines with short hard shadows, a forest ink, mint surfaces, a sage menu, emerald actions, set in Bricolage Grotesque (bundled, downloaded only by this theme) | no, the admin stays light, the toggle shows a palette |
 
 The resolved theme is the `data-theme` attribute of `<html>`. Hovering the sun / moon toggle in the header opens a menu with **Light mode**, **Dark mode** and the **Theme** row, whose list of themes switches the theme at once, only in that browser: it is kept in the local storage (`theme` of the persisted `header` store) and wins over the config there. The config itself is not changed. A theme without a dark scheme shows a palette in place of the sun / moon, the button then only opens the menu.
+
+`'theme_switch' => false` turns the theme menu off: the **Theme** row is hidden and a theme picked earlier in the browser is ignored, every administrator gets `appearance.theme`. With a theme without a dark scheme the toggle has nothing left to switch, so it is not shown at all.
 
 ### Own theme of a project
 {/* feature: config.appearance.themes */}
