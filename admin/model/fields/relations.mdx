@@ -190,6 +190,10 @@ public function onRequiredStatusIdRelation()
 }
 ```
 
+<Warning>
+  The related table must exist before. To offer ids, `admin:migrate` reads the related table even when `onRequired{Key}Relation` is defined, so a `required` relation into a new admin model fails, when the new model is migrated in the same run after this one. Models are migrated in the order of the [navigation section](/admin/model/tree#menu-order-and-groups). Add the relation without `required` and fill existing rows in `onMigrateEnd()` of the new model, or migrate the new model first.
+</Warning>
+
 Removing `required` from an existing relation makes the column nullable again.
 
 ## Filtering options by another field

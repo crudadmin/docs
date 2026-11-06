@@ -188,6 +188,12 @@ fields and custom components. The value is not fillable and a posted value is ig
 
 When an existing field becomes imaginary, `admin:migrate` asks to drop its column (`--auto-drop` drops it without asking).
 
+With `columnVisible` an imaginary field is a column of the listing table, its value is an attribute of the row, e.g. loaded by [`scopeAdminRows`](/admin/model/listing#columns-loaded-by-the-query). Unlike a [column added in settings](/admin/model/settings#adding-new-columns), it takes the field parameters, so conditions like `inaccessibleColumnIf` apply to it. Add `removeFromForm` to keep it out of the form.
+
+```php
+'order_number' => 'name:Order|imaginary|removeFromForm|columnVisible',
+```
+
 <Tip>
   `type:uploader` is a field without a column too, see [uploader](/admin/model/fields/uploads#uploader).
 </Tip>

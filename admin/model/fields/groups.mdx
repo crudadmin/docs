@@ -326,6 +326,25 @@ public function fields()
 }
 ```
 
+A tab with `where()` can also list a model of another parent. The rows are not filtered by the parent column then, only by the closure, and the opened record is still the parent row of the model (`getParentRow()`, `$table.field` conditions). Palletes of orders are listed in the order they belong to, and in the advice they were taken from:
+
+```php app/Models/Advice.php
+use App\Models\OrdersAdvicesPallete;
+
+public function fields()
+{
+    return [
+        'number' => 'name:Advice number|required',
+        Group::tab(OrdersAdvicesPallete::class)->name('Outgoing palletes')->id('outgoing_palletes')
+            ->where(function ($query, $advice) {
+                $query->where('orders_advices_palletes.advice_id', $advice->getKey());
+            }),
+    ];
+}
+```
+
+No second parent in `$belongsToModel` and no replica model are needed for this. Hide the column of the parent which is shown in one tab only with a [parent condition](/admin/model/fields/visibility#conditional-parameters).
+
 ### Tab color and runtime state
 {/* feature: group.variant, frontend.setTabState */}
 

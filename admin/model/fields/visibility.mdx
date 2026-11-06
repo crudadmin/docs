@@ -148,6 +148,22 @@ public function fields()
   Validate dependent values with rules like `required_if` or `prohibited_if`, or in the model.
 </Warning>
 
+Conditions of `invisible` and `inaccessibleColumn` are evaluated in the listing table too, when its columns are built. A `$table` selector of a table which is not a parent of the opened tab compares `null`. A model listed in tabs of two parents (see [a tab from an admin model](/admin/model/fields/groups#a-tab-from-an-admin-model)) hides the column of the parent it is opened in:
+
+```php app/Models/OrdersAdvicesPallete.php
+public function fields()
+{
+    return [
+        // Filled by scopeAdminRows, not shown in the order itself
+        'order_number' => 'name:Order|imaginary|removeFromForm|columnVisible|inaccessibleColumnIfNot:$orders.id,NULL',
+        // Not shown in the advice itself
+        'advice_id' => 'name:Advice|belongsTo:advices,number|required|inaccessibleColumnIfNot:$advices.id,NULL',
+    ];
+}
+```
+
+`inaccessibleColumn` removes the column, `invisible` only turns it off, and the administrator can enable it in the columns list again.
+
 Whole groups and tabs can be hidden by a condition too, see [conditional visibility of groups](/admin/model/fields/groups#conditional-visibility).
 
 ## Permissions

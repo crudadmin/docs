@@ -212,7 +212,9 @@ protected $settings = [
 - `before` / `after` place the column next to an existing one. A virtual column is not part of the model definition, so a default column snapshot cannot position it; declare it here.
 - `'encode' => false` renders the value as HTML and disables the text limit.
 - `component` renders the cell with a Vue component from the [component directories](/admin/configuration#vue-component-directory). The component receives the `value`, `valueMutated`, `valueLimited`, `field`, `row` and `model` props. Unknown component names are ignored.
-- `'hidden' => true` adds the column turned off, the administrator can still enable it in the columns list.
+- `'hidden' => true` adds the column turned off, the administrator can still enable it in the columns list. It is read only when the columns are built, changing it later with `model.setSettings()` in a mutator does not hide the column.
+
+A column which must disappear by a condition, e.g. by the parent of the tab, is not declared here. Make it an [imaginary field](/admin/model/fields/types#fields-without-a-column) with `columnVisible` and a [condition](/admin/model/fields/visibility#conditional-parameters) of `inaccessibleColumn`.
 
 ## Table and grid
 {/* feature: settings.table.enabled, settings.table.small, settings.table.clickable, settings.table.columns_picker, settings.table.sortable, settings.layout.split_view, settings.table.checkboxes, settings.table.increments, settings.table.timestamps, settings.open_after_login, settings.table.actions, settings.form.editable, settings.recursivity.name, settings.recursivity.max_depth */}
