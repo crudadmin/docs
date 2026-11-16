@@ -87,6 +87,16 @@ Render the tags in the `<head>` of the layout. The array is the default of pages
 
 The values are looked up in this order: the SEO route of the current url, values set in the view, the fields of the model, the SEO route of the route or group, the row of `/`, and the defaults of `@metatags`.
 
+### Open Graph type
+
+`og:type` is `website` unless the page sets another type, e.g. on the detail of an article:
+
+```php app/Http/Controllers/ArticleController.php
+SEO::set('type', 'article');
+```
+
+A `type` in the defaults of `@metatags` changes the type of every page without its own. The type is taken only from these two places, never from the SEO routes or from the columns of the model. There is no `@type` directive, Blade would compile `"@type"` of JSON-LD scripts written in a view.
+
 ## SEO facade
 
 Read the values anywhere else, e.g. in a view of an error page:
@@ -100,5 +110,5 @@ Read the values anywhere else, e.g. in a view of an error page:
 | `SEO::setModel($model)` | Same as `@seo` |
 | `SEO::set($key, $value)` | Same as `@title`, `@description` and the other directives |
 | `SEO::get($key, $default)` | Value of one key |
-| `SEO::getTitle()`, `getDescription()`, `getKeywords()`, `getImages()`, `getAuthor()`, `getCanonicalUrl()` | Resolved values |
+| `SEO::getTitle()`, `getDescription()`, `getKeywords()`, `getImages()`, `getAuthor()`, `getCanonicalUrl()`, `getType()` | Resolved values |
 | `SEO::getMetaTags()` | The tags as an array of HTML strings |
