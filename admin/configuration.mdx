@@ -39,6 +39,17 @@ With a larger number of admin models it helps to group the modules. Groups, thei
 
 The `groups` config key of older versions is moved there by `php artisan admin:upgrade:navigation`. Packages still merge their groups into `config('admin.groups')`; such a group is used when the navigation section does not name it, and a group key without any definition is displayed as its key.
 
+### Pages
+{/* feature: config.pages */}
+
+Own pages of the administration, each one a menu item rendering a Vue component of the project. See [Pages](/admin/dashboard/pages).
+
+```php config/admin.php
+'pages' => [
+    'reports' => ['name' => 'Reports', 'icon' => 'fa-chart-line', 'component' => 'ReportsPage'],
+],
+```
+
 ### Branding
 {/* feature: config.appearance.logo, config.appearance.footer, config.appearance.author, config.appearance.copyright, config.appearance.primary_color, config.appearance.theme, config.appearance.theme_switch, config.appearance.color_scheme, config.appearance.logo_dark, config.appearance.favicon, config.appearance.styles, config.appearance.scripts, config.appearance.dashboard */}
 

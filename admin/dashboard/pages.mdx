@@ -1,0 +1,145 @@
+---
+title: "Pages"
+description: "Own pages of the administration in the menu, each one rendering a Vue component of the project."
+icon: "file"
+---
+
+A page is a menu item which is not an admin model. It opens a page of the administration whose whole content is a Vue component of the project: a report, a calendar, a tool, anything the component builds. The dashboard is a page too, built in.
+
+Pages are declared in `config/admin.php` and arranged in the menu like models, by dragging in the menu editor or in the [navigation section](/admin/model/tree#menu-order-and-groups).
+
+## Declaring a page
+{/* feature: config.pages */}
+
+```php config/admin.php
+'pages' => [
+    'reports' => [
+        'name' => 'Reports',
+        'icon' => 'fa-chart-line',
+        'component' => 'ReportsPage',
+    ],
+],
+```
+
+The page gets a menu item named **Reports** and opens at `/admin#/pages/reports`.
+
+<ResponseField name="key" type="string" required>
+  The key of the array is the key of the page and the part of its url: lowercase letters, numbers, `-` and `_`. `dashboard` is reserved.
+</ResponseField>
+
+<ResponseField name="component" type="string" required>
+  The name of a [global Vue component](/admin/frontend/vue#registering-components) of the project. A page without a component is left out of the menu.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The name in the menu and in the page header. It is a gettext source message, written in the source language of the administration and translated when the menu is rendered. Without it the key is shown.
+</ResponseField>
+
+<ResponseField name="icon" type="string" default="fa-file">
+  A Font Awesome icon of the menu item.
+</ResponseField>
+
+<ResponseField name="permission" type="string|array|Closure">
+  Who sees the page, see [Permissions](#permissions). Without it every administrator does.
+</ResponseField>
+
+## The component
+
+The component is rendered under the page header and owns the rest of the page. It gets the page as the `page` prop, with its `page` key, `name`, `icon` and `component`.
+
+```vue resources/js/components/ReportsPage.vue
+<template>
+    <div class="box">
+        <div class="box-header">
+            <h3 class="box-header__title">{{ page.name }}</h3>
+        </div>
+        <div class="box-body">
+            <!-- anything -->
+        </div>
+    </div>
+</template>
+
+<script setup>
+defineProps({ page: { type: Object, required: true } });
+</script>
+```
+
+The component uses the globals of the administration as any other component of the project: the markup of boxes and tables, `useAxios()`, `getFreshModel()`, `ModelRowsBuilder`, [statistics](/admin/dashboard/statistics) with `<StatisticsView name="Orders" />`. See [Vue app](/admin/frontend/vue) and [Models in custom components](/admin/frontend/models).
+
+A page whose component is not registered shows an error instead of the content.
+
+<Note>
+  The page only renders the component. Data it loads comes from routes of the project, protect them on the server the same way the page is protected in the menu.
+</Note>
+
+## Permissions
+
+`permission` decides whether the logged administrator sees the page. It gets the administrator and the page is shown only when it returns `true`.
+
+Use a class, its name survives `php artisan config:cache`:
+
+```php config/admin.php
+'pages' => [
+    'reports' => [
+        'name' => 'Reports',
+        'component' => 'ReportsPage',
+        'permission' => App\Admin\Permissions\CanSeeReports::class,
+    ],
+],
+```
+
+```php app/Admin/Permissions/CanSeeReports.php
+namespace App\Admin\Permissions;
+
+use App\Models\Order;
+
+class CanSeeReports
+{
+    public function __invoke($admin): bool
+    {
+        return $admin->hasAccess(Order::class, 'read');
+    }
+}
+```
+
+| Value | Called as |
+| --- | --- |
+| `CanSeeReports::class` | an invokable class resolved from the container, `__invoke($admin)` |
+| `[Permissions::class, 'reports']` | a method of a class resolved from the container, or a static method |
+| `fn ($admin) => ...` | a closure |
+
+<Warning>
+  A closure in a config file breaks `php artisan config:cache` and `php artisan optimize`. Use a class or a `[class, method]` pair in projects which cache their configuration.
+</Warning>
+
+A page the administrator may not see is missing in the menu and its url shows that the page does not exist. The menu editor shows every page, whoever arranges the menu.
+
+## Place in the menu
+
+A page is placed at the top of the menu, above the models, in the order of the `pages` array. To move it, drag it in the menu editor. The editor writes the page into the `navigation` section of `bootstrap/admin.php` as `@key`, where it can be written by hand too:
+
+```php bootstrap/admin.php
+'navigation' => [
+    'Article',
+    '#store' => [
+        'name' => _('Store'),
+        'Order',
+        '@reports',
+    ],
+    '@dashboard',
+],
+```
+
+- A page the section lists keeps that place, also inside a group.
+- A page the section does not list stays at the top.
+- A listed page which is not declared any more, or which the administrator may not see, is skipped.
+- The name and the icon of a page are changed in `config/admin.php`, the editor only moves it.
+
+## Dashboard
+
+The dashboard is the built in page `@dashboard`. It is a menu item only while it has something to show:
+
+- at least one [statistic](/admin/dashboard/statistics) of a model the administrator can read, or
+- the own dashboard of the project, the [`dashboard`](/admin/frontend/slots#dashboard) component or `resources/views/admin/dashboard.blade.php`.
+
+Without them the dashboard holds only the welcome message, and stays reachable by the logo of the sidebar.

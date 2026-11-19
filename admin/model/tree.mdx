@@ -270,6 +270,8 @@ The order of the menu, its groups with their names and icons, and the group of e
 ],
 ```
 
+`'@key'` places a [page](/admin/dashboard/pages) of the administration, `'@dashboard'` or a page of `config('admin.pages')`. A page the section does not list is at the top of the menu.
+
 `'---'` draws a divider line, on the root level or inside a group. A divider at the start or the end of a level, or next to another one, is not rendered, so hiding the models around it never leaves a stray line.
 
 The key of a nested group is its path, the `Catalog` group above is `store.catalog` for `$group`. Group names are written in the source language of the administration and translated with gettext; `bootstrap/admin.php` is a gettext source path of the administration. A group without a model to show is not rendered.

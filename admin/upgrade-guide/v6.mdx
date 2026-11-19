@@ -520,6 +520,7 @@ public function getFilterStates()
 - The default groupings are named **By years**, **By months**, **By weeks** and **By days** instead of **Yearly**, **Monthly**, **Weekly** and **Daily**. Projects which translated the old names in the gettext editor translate the new ones.
 - Filters and groupings with three and more options are a dropdown instead of a row of buttons.
 - New: the `table` type, the period picker (`$period`), `$dateColumn` and the `title` of a dataset.
+- The dashboard is a menu item at the top of the menu once it has a statistic or the own dashboard of the project. Move it in the menu editor, or list `'@dashboard'` in the navigation section. Own [pages](/admin/dashboard/pages) are declared in `config('admin.pages')`.
 
 ## Removed window.crudadmin.layout.requests
 
