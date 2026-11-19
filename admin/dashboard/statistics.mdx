@@ -10,6 +10,15 @@ The dashboard shows a box for every statistics class of the project. A class say
   Statistics are shown on the default dashboard only. A project with its own [`dashboard`](/admin/frontend/slots#dashboard) component or `resources/views/admin/dashboard.blade.php` does not render them.
 </Note>
 
+## The default dashboard
+
+The default dashboard shows a welcome message with a short wish and, under it, a box for every statistic the administrator sees.
+
+- The welcome is shown the first time the administrator opens the dashboard after signing in. Later the statistics start at the top of the page.
+- A dashboard without statistics always shows the welcome, so the page is never empty.
+- The wish is picked when the administrator signs in and the next sign in brings another one.
+- A box is covered by the loading veil of the administration while its data is loaded, the same one as over the rows of a model.
+
 ## Creating a statistic
 {/* feature: command.admin:statistics */}
 

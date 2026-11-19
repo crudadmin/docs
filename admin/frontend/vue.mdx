@@ -151,7 +151,7 @@ Global UI components belong to the administration: every custom component the ad
 | Component | Renders |
 |---|---|
 | `<DropdownButton label icon size variant align loading>` with `<DropdownItem icon active tag href submenu @click>` | dropdown menus of the toolbar and the header |
-| `<ButtonGroup v-model :options size>` | a segmented switch of welded buttons |
+| `<ButtonGroup v-model :options size max-buttons icon>` | a segmented switch of welded buttons; with more options than `max-buttons` it is a dropdown with the `icon` |
 | `<CheckboxBox :checked :input-attrs @click>` | the square checkbox of table rows and option lists |
 | `<ToggleSwitch v-model label color :checked :input-attrs @change>` | the on/off switch of the checkbox field, `color` is `primary`, `green` or `red`; `tag="FieldLabel"` wraps it in the label of a field |
 | `<Tooltip>`, `v-tooltip` | rich tooltips, see below |
