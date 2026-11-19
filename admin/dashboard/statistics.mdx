@@ -4,7 +4,7 @@ description: "Bar charts and tables on the dashboard, built from database querie
 icon: "chart-column"
 ---
 
-The dashboard shows a card for every statistics class of the project. A class says which admin model it counts and how its rows are grouped, and its [type](#types) says how the result is drawn: as a bar chart over periods or as a table of rows. CrudAdmin runs the queries, draws the card and adds the controls of its header: the filters, the grouping and the [period picker](#period-picker).
+The dashboard shows a box for every statistics class of the project. A class says which admin model it counts and how its rows are grouped, and its [type](#types) says how the result is drawn: as a bar chart over periods or as a table of rows. CrudAdmin runs the queries, draws the box and adds the controls of its header: the filters, the grouping and the [period picker](#period-picker).
 
 <Note>
   Statistics are shown on the default dashboard only. A project with its own [`dashboard`](/admin/frontend/slots#dashboard) component or `resources/views/admin/dashboard.blade.php` does not render them.
@@ -39,14 +39,14 @@ class OrdersStatistics extends StatisticsView
 }
 ```
 
-This is a complete statistic. It counts the orders and groups them by the month of `created_at`. The card has the filters **All**, **30 days** and **7 days** and the groupings **By years**, **By months**, **By weeks** and **By days**.
+This is a complete statistic. It counts the orders and groups them by the month of `created_at`. The box has the filters **All**, **30 days** and **7 days** and the groupings **By years**, **By months**, **By weeks** and **By days**.
 
 Filters and groupings with two options are a segmented switch, with three and more options they are a dropdown.
 
 - Classes are loaded from `app/Admin/Statistics` only, subdirectories are not read.
-- The cards are sorted by `$date`, the creation date the generator fills in.
-- A card is shown only to administrators who can read the model of `$table`, see [Permissions](/admin/model/permissions).
-- The search and the filter states of the model listing can be shown in the card header, see `$search` and `$states`.
+- The boxes are sorted by `$date`, the creation date the generator fills in.
+- A box is shown only to administrators who can read the model of `$table`, see [Permissions](/admin/model/permissions).
+- The search and the filter states of the model listing can be shown in the box header, see `$search` and `$states`.
 
 <Warning>
   The statistics are keyed by `$date`. Two classes with the same `$date` show only one of them, so keep the dates unique when you copy a class.
@@ -59,7 +59,7 @@ Filters and groupings with two options are a segmented switch, with three and mo
 </ResponseField>
 
 <ResponseField name="$date" type="string" required>
-  The creation date, which orders the cards on the dashboard. It has to be unique.
+  The creation date, which orders the boxes on the dashboard. It has to be unique.
 </ResponseField>
 
 <ResponseField name="$type" type="string" default="chart">
@@ -83,15 +83,15 @@ Filters and groupings with two options are a segmented switch, with three and mo
 </ResponseField>
 
 <ResponseField name="$search" type="bool" default="false">
-  Shows the search of the model in the card header.
+  Shows the search of the model in the box header.
 </ResponseField>
 
 <ResponseField name="$states" type="bool" default="false">
-  Shows the [filter states](/admin/model/listing#filter-buttons) of the model in the card header as a filter of the counted rows. Used only when the states do not build the datasets, see `$autoDatasetsFromStates`.
+  Shows the [filter states](/admin/model/listing#filter-buttons) of the model in the box header as a filter of the counted rows. Used only when the states do not build the datasets, see `$autoDatasetsFromStates`.
 </ResponseField>
 
 <ResponseField name="$period" type="bool" default="false">
-  Shows the [period picker](#period-picker) in the card header.
+  Shows the [period picker](#period-picker) in the box header.
 </ResponseField>
 
 <ResponseField name="$periodDefault" type="string|null" default="null">
@@ -276,7 +276,7 @@ public function filters()
 
 ## Period picker
 
-`$period = true` adds a date picker of a period from-to to the card header, for charts and tables. The picked period filters `$dateColumn` the same way as the date search of a model listing does, both dates included.
+`$period = true` adds a date picker of a period from-to to the box header, for charts and tables. The picked period filters `$dateColumn` the same way as the date search of a model listing does, both dates included.
 
 ```php
 public $period = true;
@@ -417,7 +417,7 @@ A single grouping hides its control.
 
 ## Types
 
-`$type` says how the datasets are drawn. Every type is rendered in the same card with the same header, so the filters, the period picker, the search and the states work for all of them.
+`$type` says how the datasets are drawn. Every type is rendered in the same box with the same header, so the filters, the period picker, the search and the states work for all of them.
 
 | Type | Draws | Uses |
 | --- | --- | --- |
@@ -494,7 +494,7 @@ A subselect in `rows()` keeps the columns of the model table unambiguous. A join
 
 ### Own type
 
-The types of the administration are Vue components in `Statistics/Types` of `crudadmin/resources`, registered in `Types/index.js` under the value of `$type`. A type gets the whole response in its `statistics` prop and lists in `controls` the header controls it needs besides the shared ones, e.g. `ranges`. Add a new type to the package, a project can not register its own yet.
+The types of the administration are Vue components in `Statistics/Types` of `crudadmin/resources`, registered in `Types/index.js` under the value of `$type`. A type gets the whole response in its `statistics` prop and lists in `controls` the header controls it needs besides the shared ones, e.g. `ranges`. `flush` removes the padding of the box body, as the table type does. Add a new type to the package, a project can not register its own yet.
 
 ## How the data is built
 
@@ -505,7 +505,7 @@ For every dataset CrudAdmin takes `query()` of the model and applies, in this or
 3. `query` of the active filter.
 4. `query` of the active grouping, which selects and groups by `group`. The table type calls `rows()` instead, which selects and groups by `row`.
 5. The picked period on `$dateColumn`.
-6. The filter states and the search of the model chosen in the card header.
+6. The filter states and the search of the model chosen in the box header.
 
 Each query returns rows with `value` and `group`, or `row` for a table. The administration loads them by `POST /admin/api/statistics/{class}` and reloads them whenever a control of the header changes.
 
