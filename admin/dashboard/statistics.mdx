@@ -45,12 +45,36 @@ Filters and groupings with two options are a segmented switch, with three and mo
 
 - Classes are loaded from `app/Admin/Statistics` only, subdirectories are not read.
 - The boxes are sorted by `$date`, the creation date the generator fills in.
-- A box is shown only to administrators who can read the model of `$table`, see [Permissions](/admin/model/permissions).
+- A box is shown only to administrators who are allowed to see it, see [Permissions](#permissions).
 - The search and the filter states of the model listing can be shown in the box header, see `$search` and `$states`.
 
 <Warning>
   The statistics are keyed by `$date`. Two classes with the same `$date` show only one of them, so keep the dates unique when you copy a class.
 </Warning>
+
+## Permissions
+
+With [user groups](/admin/model/permissions#user-groups) enabled, an administrator sees a statistic only when both are true:
+
+- a group of the administrator allows the statistic, and
+- the administrator can `read` the model of `$table`.
+
+Statistics are a module of the user group editor named **Statistics**, listed under the admin models. It has no table of its own. Every active statistic is one permission of it, named by `title()` of the statistic and found in the **Others** column, the **All** switch allows every statistic.
+
+- Super administrators see every statistic, as every administrator does without user groups.
+- A statistic the administrator may not see is not sent to the dashboard at all, so it is not requested. Its request is refused.
+- A new statistic is allowed for nobody but super administrators until a group turns it on.
+- Without a visible statistic the [Dashboard menu item](/admin/dashboard/pages#dashboard) is hidden, unless the project has its own dashboard.
+
+The permission is keyed by the class of the statistic relative to `App\Admin\Statistics`, so renaming the class takes the permission away from the groups. Check it in code with:
+
+```php
+use Admin\Statistics\StatisticsPermissions;
+
+admin()->hasAccess(StatisticsPermissions::class, 'OrdersStatistics'); // the group allows it
+
+(new StatisticsPermissions)->allowed('OrdersStatistics');             // with the read permission of the model
+```
 
 ## Parameters
 
@@ -506,6 +530,8 @@ For every dataset CrudAdmin takes `query()` of the model and applies, in this or
 4. `query` of the active grouping, which selects and groups by `group`. The table type calls `rows()` instead, which selects and groups by `row`.
 5. The picked period on `$dateColumn`.
 6. The filter states and the search of the model chosen in the box header.
+
+The order of the model, e.g. of a sortable one, is dropped, it can not be used with grouped values.
 
 Each query returns rows with `value` and `group`, or `row` for a table. The administration loads them by `POST /admin/api/statistics/{class}` and reloads them whenever a control of the header changes.
 

@@ -133,6 +133,8 @@ Enable user groups with [`auth.roles`](/admin/configuration#administrator-roles)
 - Without `read` the module table stays empty and records can not be opened. Without `insert` or `update` the form requests are refused, without `update` records can not be reordered.
 - Permissions follow the resolved model parameters, a module with `insertable()` returning `false` offers no `insert` permission.
 
+Besides the admin models the editor lists the **Statistics** module, where every [statistic of the dashboard](/admin/dashboard/statistics#permissions) is allowed on its own.
+
 ### Checking permissions
 {/* feature: model.hasAccess() */}
 
