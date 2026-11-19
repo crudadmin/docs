@@ -513,6 +513,14 @@ public function getFilterStates()
 - The REST API moved to `/admin/api/v1/…`: `/admin/api/model/{table}` is now `/admin/api/v1/models/{table}`, rows are updated by `PUT` or `PATCH` instead of `POST`, `/admin/api/models_scheme/{table?}` is `/admin/api/v1/models/{table}/scheme` or `/admin/api/v1/scheme`, and the helpers auth routes (`auth/login`, `user`) moved under the same prefix. Swagger moved from `/admin/swagger` to `/admin/api/v1/docs`. Update external API clients.
 - The `hasAdminRole` middleware reads the model from the `{model}` route parameter, then from the `model` input. The `_model` input is no longer read.
 
+## Statistics
+
+- The search of the model in the header of a [statistic](/admin/dashboard/statistics) is off by default. Set `public $search = true;` in statistics which used it.
+- The filter states of the model shown with `$autoDatasetsFromStates = false` are off by default too, turn them on with the new `public $states = true;`.
+- The default groupings are named **By years**, **By months**, **By weeks** and **By days** instead of **Yearly**, **Monthly**, **Weekly** and **Daily**. Projects which translated the old names in the gettext editor translate the new ones.
+- Filters and groupings with three and more options are a dropdown instead of a row of buttons.
+- New: the `table` type, the period picker (`$period`), `$dateColumn` and the `title` of a dataset.
+
 ## Removed window.crudadmin.layout.requests
 
 - Removed the `requests` url map from `window.crudadmin.layout` and the `useRequest()` helper. Custom Vue components calling `useRequest()` fail with an undefined function error.

@@ -1,0 +1,538 @@
+---
+title: "Statistics"
+description: "Bar charts and tables on the dashboard, built from database queries of an admin model."
+icon: "chart-column"
+---
+
+The dashboard shows a card for every statistics class of the project. A class says which admin model it counts and how its rows are grouped, and its [type](#types) says how the result is drawn: as a bar chart over periods or as a table of rows. CrudAdmin runs the queries, draws the card and adds the controls of its header: the filters, the grouping and the [period picker](#period-picker).
+
+<Note>
+  Statistics are shown on the default dashboard only. A project with its own [`dashboard`](/admin/frontend/slots#dashboard) component or `resources/views/admin/dashboard.blade.php` does not render them.
+</Note>
+
+## Creating a statistic
+{/* feature: command.admin:statistics */}
+
+```bash
+php artisan admin:statistics OrdersStatistics
+```
+
+The command creates `app/Admin/Statistics/OrdersStatistics.php`:
+
+```php app/Admin/Statistics/OrdersStatistics.php
+namespace App\Admin\Statistics;
+
+use Admin\Statistics\StatisticsView;
+
+class OrdersStatistics extends StatisticsView
+{
+    public $date = '2026-11-19 15:29:38';
+
+    public $table = 'orders';
+
+    public $range = 'monthly';
+
+    public function title()
+    {
+        return 'Orders';
+    }
+}
+```
+
+This is a complete statistic. It counts the orders and groups them by the month of `created_at`. The card has the filters **All**, **30 days** and **7 days** and the groupings **By years**, **By months**, **By weeks** and **By days**.
+
+Filters and groupings with two options are a segmented switch, with three and more options they are a dropdown.
+
+- Classes are loaded from `app/Admin/Statistics` only, subdirectories are not read.
+- The cards are sorted by `$date`, the creation date the generator fills in.
+- A card is shown only to administrators who can read the model of `$table`, see [Permissions](/admin/model/permissions).
+- The search and the filter states of the model listing can be shown in the card header, see `$search` and `$states`.
+
+<Warning>
+  The statistics are keyed by `$date`. Two classes with the same `$date` show only one of them, so keep the dates unique when you copy a class.
+</Warning>
+
+## Parameters
+
+<ResponseField name="$table" type="string" required>
+  The table of the admin model which is counted. Every query starts from `query()` of this model, so soft deleted rows are left out.
+</ResponseField>
+
+<ResponseField name="$date" type="string" required>
+  The creation date, which orders the cards on the dashboard. It has to be unique.
+</ResponseField>
+
+<ResponseField name="$type" type="string" default="chart">
+  How the statistic is drawn: `chart` or `table`, see [Types](#types).
+</ResponseField>
+
+<ResponseField name="$dateColumn" type="string" default="created_at">
+  The date column used by the default filters, the default groupings and the [period picker](#period-picker). Another column than `created_at` has to be a `date` or `datetime` field of the model.
+</ResponseField>
+
+<ResponseField name="$range" type="string" default="monthly">
+  The key of the default grouping from [`ranges()`](#grouping).
+</ResponseField>
+
+<ResponseField name="$filter" type="string|null" default="null">
+  The key of the default filter from [`filters()`](#filters), e.g. `last_month`. Without it the first filter is used.
+</ResponseField>
+
+<ResponseField name="$filters" type="bool" default="true">
+  `false` removes the default **30 days** and **7 days** filters. Only **All** is left, and a single filter hides its buttons.
+</ResponseField>
+
+<ResponseField name="$search" type="bool" default="false">
+  Shows the search of the model in the card header.
+</ResponseField>
+
+<ResponseField name="$states" type="bool" default="false">
+  Shows the [filter states](/admin/model/listing#filter-buttons) of the model in the card header as a filter of the counted rows. Used only when the states do not build the datasets, see `$autoDatasetsFromStates`.
+</ResponseField>
+
+<ResponseField name="$period" type="bool" default="false">
+  Shows the [period picker](#period-picker) in the card header.
+</ResponseField>
+
+<ResponseField name="$periodDefault" type="string|null" default="null">
+  The key of the period from [`periods()`](#period-picker) picked on the first load, e.g. `this_month`. Without it all data is shown.
+</ResponseField>
+
+<ResponseField name="$rowsLimit" type="int|null" default="null">
+  Table type only. Rows above this count are summed into one **Others** row.
+</ResponseField>
+
+<ResponseField name="$rowsSortBy" type="int" default="0">
+  Table type only. The index of the dataset which sorts the rows from the highest value.
+</ResponseField>
+
+<ResponseField name="$autoDatasetsFromStates" type="bool" default="true">
+  When the model has [filter states](/admin/model/listing#filter-buttons), every state becomes one bar series. `false` uses [`datasets()`](#datasets) instead, the states can then filter the counted rows with `$states`.
+</ResponseField>
+
+<ResponseField name="$selector" type="string" default="COUNT(*) AS `value`">
+  The SQL expression of the value used by the default datasets. Change it to sum a column, e.g. `SUM(price_vat) AS \`value\``. Override the `selector()` method when the expression is not a constant.
+</ResponseField>
+
+<ResponseField name="$settings" type="array" default="['unit' => '']">
+  Settings of the series. `unit` is appended to the value in the tooltip.
+</ResponseField>
+
+<ResponseField name="$active" type="bool" default="true">
+  `false` hides the statistic from the dashboard.
+</ResponseField>
+
+## Summing a value
+
+Set `$selector` to sum a column instead of counting rows:
+
+```php app/Admin/Statistics/SpentStatistics.php
+class SpentStatistics extends StatisticsView
+{
+    public $date = '2025-11-19 15:49:58';
+
+    public $table = 'receipts';
+
+    public $range = 'weekly';
+
+    public $selector = 'SUM(price_vat) AS `value`';
+
+    public $settings = [
+        'unit' => '€',
+    ];
+
+    public function title()
+    {
+        return 'Purchases in the selected period';
+    }
+}
+```
+
+## Base query
+
+`query()` builds the query shared by all series, filters and groupings. Use it for conditions and joins:
+
+```php
+public function query($query)
+{
+    return $query
+        ->where('orders.type', 'order')
+        ->whereNotNull('orders.paid_at');
+}
+```
+
+Qualify the columns with the table name once you join another table, the default filters and groupings use `$dateColumn` of the model table.
+
+## Datasets
+
+Every dataset is one series of bars in the chart, or one column of the table. Override `datasets()` to compare several series:
+
+```php app/Admin/Statistics/ThreadsStatistics.php
+public function datasets()
+{
+    return [
+        [
+            'name' => _('All'),
+            'title' => _('Count of all threads created in the period.'),
+            'color' => 'primary',
+            'query' => fn ($query) => $query->selectRaw('COUNT(*) AS `value`'),
+        ],
+        [
+            'name' => _('From events'),
+            'title' => _('Threads created from an event, the others were started by a user.'),
+            'color' => 'warning',
+            'query' => fn ($query) => $query->whereNotNull('event_id')->selectRaw('COUNT(*) AS `value`'),
+        ],
+        [
+            'name' => _('With at least 3 messages'),
+            'title' => _('Threads with 3 or more chat messages, deleted messages are not counted.'),
+            'color' => 'success',
+            'query' => fn ($query) => $query
+                ->has('chatMessages', '>=', 3)
+                ->selectRaw('COUNT(*) AS `value`'),
+        ],
+    ];
+}
+```
+
+<ResponseField name="name" type="string" required>
+  The label of the series in the legend and the tooltip.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  How the value is calculated, in the words of the people who read the statistic. The chart shows it in the tooltip of a bar under the value, the table as a tooltip of the column heading.
+</ResponseField>
+
+<ResponseField name="color" type="string" required>
+  A hex color (`#38c172`) or the name of a CSS variable of the administration theme without the dashes: `primary`, `success`, `warning`, `danger`.
+</ResponseField>
+
+<ResponseField name="query" type="Closure" required>
+  Receives the base query and returns it with the value selected as `value`. Conditions added here apply to this series only.
+</ResponseField>
+
+<ResponseField name="settings" type="array">
+  Settings of this series, e.g. `['unit' => 'pcs']`. Falls back to `$settings`.
+</ResponseField>
+
+The legend is shown when there is more than one series.
+
+<Warning>
+  Fill in the `title` of every dataset. A number on a dashboard is trusted without anybody reading the query behind it, so say what is counted, by which date a row falls into a period, what is left out and in which currency or unit the value is. A value which is only an estimate has to say so.
+</Warning>
+
+### Series from filter states
+
+A model with filter states, e.g. order statuses, gets one series per state without any code. `$autoDatasetsFromStates` is on by default:
+
+```php app/Admin/Statistics/OrdersStatesStatistics.php
+class OrdersStatesStatistics extends StatisticsView
+{
+    public $date = '2025-10-23 19:14:51';
+
+    public $table = 'orders';
+
+    public $range = 'weekly';
+
+    public $filter = 'last_month';
+
+    public function title()
+    {
+        return 'Orders by status';
+    }
+}
+```
+
+The name and the color of every series come from the state, the value from `$selector`. Set `$autoDatasetsFromStates = false` to keep your own `datasets()` on such a model.
+
+## Filters
+
+Filters narrow the counted rows, by default **All**, **30 days** and **7 days** of `$dateColumn`. A statistic with the [period picker](#period-picker) usually replaces these date filters with its own, or turns them off with `$filters = false`. Override `filters()` to filter by anything else. The keys are the values of `$filter`:
+
+```php
+use App\Models\Company;
+
+public function filters()
+{
+    $filters = [
+        'all' => [
+            'name' => _('All companies'),
+            'query' => fn ($query) => $query,
+        ],
+    ];
+
+    foreach (Company::orderBy('name')->get() as $company) {
+        $filters['company_'.$company->getKey()] = [
+            'name' => $company->getAttribute('name'),
+            'query' => fn ($query) => $query->where('orders.company_id', $company->getKey()),
+        ];
+    }
+
+    return $filters;
+}
+```
+
+`filters()` runs on every request of the statistic, so the buttons follow the database.
+
+## Period picker
+
+`$period = true` adds a date picker of a period from-to to the card header, for charts and tables. The picked period filters `$dateColumn` the same way as the date search of a model listing does, both dates included.
+
+```php
+public $period = true;
+
+public $periodDefault = 'this_month';
+```
+
+The picker offers predefined periods next to its calendar: `this_month`, `last_month`, `last_30_days`, `this_quarter`, `last_quarter`, `this_year` and `last_year`. Override `periods()` to change them, the keys are the values of `$periodDefault`:
+
+```php
+public function periods()
+{
+    return [
+        ...parent::periods(),
+        'last_12_months' => [
+            'name' => _('Last 12 months'),
+            'from' => now()->subMonths(12)->toDateString(),
+            'to' => now()->toDateString(),
+        ],
+    ];
+}
+```
+
+- A cleared picker shows all data.
+- The time axis of a chart runs over the picked period. A period which ends in the future stops today.
+
+## Grouping
+
+Groupings decide what one bar of a chart is. The table type does not use them. The defaults group `$dateColumn` by year, month, week and day:
+
+| Key | Name | Group |
+| --- | --- | --- |
+| `yearly` | By years | `YEAR(created_at)` |
+| `monthly` | By months | `2026-11` |
+| `weekly` | By weeks | `2026-47` |
+| `daily` | By days | `2026-11-19` |
+
+The chart fills the missing periods with zero, over the picked [period](#period-picker), or from the oldest group up to today without one. Override `ranges()` to change the groupings:
+
+```php
+public function ranges()
+{
+    return [
+        'monthly' => [
+            'name' => _('By months'),
+            'group_format' => 'Y-m',
+            'label_format' => 'MMM Y',
+            'unit' => 'month',
+            'query' => fn ($query) => $query
+                ->selectRaw('DATE_FORMAT(orders.delivered_at, "%Y-%m") AS `group`')
+                ->groupByRaw('`group`'),
+        ],
+    ];
+}
+```
+
+<ResponseField name="name" type="string" required>
+  The label of the button.
+</ResponseField>
+
+<ResponseField name="query" type="Closure" required>
+  Selects the group of a row as `group` and groups the query by it.
+</ResponseField>
+
+<ResponseField name="group_format" type="string">
+  The PHP date format of `group`. With it the chart treats the groups as dates and fills the missing periods.
+</ResponseField>
+
+<ResponseField name="unit" type="string">
+  The step between two periods: `year`, `month`, `week` or `day`. Required with `group_format`.
+</ResponseField>
+
+<ResponseField name="label_format" type="string">
+  The moment.js format of the bar labels, e.g. `MMM Y` or `DD. MM. YYYY`.
+</ResponseField>
+
+<ResponseField name="label" type="string">
+  A label of the bar where `{value}` is replaced by the group, e.g. `Level {value} €`.
+</ResponseField>
+
+### Grouping by other values
+
+A grouping without `group_format` is not a time axis. The chart shows the groups found in the database, sorted, without filling gaps. Use it for a histogram or for a value per related row:
+
+```php app/Admin/Statistics/CardsStatistics.php
+class CardsStatistics extends StatisticsView
+{
+    public $date = '2025-11-19 15:19:23';
+
+    public $table = 'cards';
+
+    public $range = 'all';
+
+    public $filters = false;
+
+    public const RANGE_STEP = 50;
+
+    public function title()
+    {
+        return 'Points of customer cards';
+    }
+
+    public function ranges()
+    {
+        return [
+            'all' => [
+                'name' => _('All'),
+                'label' => 'Level {value} €',
+                'query' => fn ($query) => $query
+                    ->selectRaw('FLOOR(cards.points / '.self::RANGE_STEP.') * '.self::RANGE_STEP.' AS `group`')
+                    ->groupByRaw('`group`'),
+            ],
+        ];
+    }
+}
+```
+
+Bars per related row join the relation and select its name as the group:
+
+```php
+public $selector = 'SUM(uses_count) AS `value`';
+
+public function ranges()
+{
+    return [
+        'all' => [
+            'name' => _('All'),
+            'query' => fn ($query) => $query
+                ->leftJoin('coupons', 'coupons.id', '=', 'coupons_usages.coupon_id')
+                ->selectRaw('coupons.name AS `group`')
+                ->groupByRaw('`group`'),
+        ],
+    ];
+}
+```
+
+A single grouping hides its control.
+
+## Types
+
+`$type` says how the datasets are drawn. Every type is rendered in the same card with the same header, so the filters, the period picker, the search and the states work for all of them.
+
+| Type | Draws | Uses |
+| --- | --- | --- |
+| `chart` | Bars over the groups of the active [grouping](#grouping), one series per dataset. | `ranges()` |
+| `table` | Rows summed over the whole picked period, one column per dataset. | `rows()` |
+
+### Table
+
+A table has a row for every group returned by `rows()` and a column for every dataset, with a row of totals at the bottom. `rows()` selects the label of a row as `row` and groups the query by it:
+
+```php app/Admin/Statistics/RevenueByCustomer.php
+class RevenueByCustomer extends StatisticsView
+{
+    public $date = '2026-11-19 15:36:09';
+
+    public $table = 'orders';
+
+    public $type = 'table';
+
+    public $period = true;
+
+    public $periodDefault = 'this_month';
+
+    public $rowsLimit = 10;
+
+    public $rowsSortBy = 1;
+
+    public $settings = [
+        'unit' => 'EUR',
+    ];
+
+    public function title()
+    {
+        return 'Revenue by customers';
+    }
+
+    public function rowsTitle()
+    {
+        return 'Customer';
+    }
+
+    public function rows($query)
+    {
+        return $query
+            ->selectRaw('(SELECT customers.company_name FROM customers WHERE customers.id = orders.customer_id) AS `row`')
+            ->groupByRaw('`row`');
+    }
+
+    public function datasets()
+    {
+        return [
+            [
+                'name' => _('Orders'),
+                'title' => _('Count of orders of the customer created in the period.'),
+                'settings' => ['unit' => ''],
+                'query' => fn ($query) => $query->selectRaw('COUNT(*) AS `value`'),
+            ],
+            [
+                'name' => _('Revenue'),
+                'title' => _('Sum of the order totals without VAT, by the date the order was created.'),
+                'query' => fn ($query) => $query->selectRaw('ROUND(SUM(orders.price), 2) AS `value`'),
+            ],
+        ];
+    }
+}
+```
+
+- `rowsTitle()` is the heading of the first column.
+- Rows are sorted by the dataset of `$rowsSortBy` from the highest value, the rows above `$rowsLimit` are summed into **Others**. The totals count all rows.
+- A value with a `unit` is shown with two decimals and the unit, a value without it as a whole number.
+- A row missing in a dataset has zero in its column.
+
+A subselect in `rows()` keeps the columns of the model table unambiguous. A join works too, qualify the columns then.
+
+### Own type
+
+The types of the administration are Vue components in `Statistics/Types` of `crudadmin/resources`, registered in `Types/index.js` under the value of `$type`. A type gets the whole response in its `statistics` prop and lists in `controls` the header controls it needs besides the shared ones, e.g. `ranges`. Add a new type to the package, a project can not register its own yet.
+
+## How the data is built
+
+For every dataset CrudAdmin takes `query()` of the model and applies, in this order:
+
+1. `query()` of the statistic.
+2. `query` of the dataset, which selects `value`.
+3. `query` of the active filter.
+4. `query` of the active grouping, which selects and groups by `group`. The table type calls `rows()` instead, which selects and groups by `row`.
+5. The picked period on `$dateColumn`.
+6. The filter states and the search of the model chosen in the card header.
+
+Each query returns rows with `value` and `group`, or `row` for a table. The administration loads them by `POST /admin/api/statistics/{class}` and reloads them whenever a control of the header changes.
+
+<Tip>
+  A value which needs aggregation per row, e.g. a sum of order items, is easier to join as a subquery in `query()` than to compute in the selector. The subquery keeps the columns of the model table unambiguous for the search:
+
+  ```php
+  public function query($query)
+  {
+      $totals = DB::table('orders_items')
+          ->select('order_id')
+          ->selectRaw('SUM(price_total) AS revenue')
+          ->whereNull('deleted_at')
+          ->groupBy('order_id');
+
+      return $query->joinSub($totals, 'order_totals', fn ($join) => $join->on('order_totals.order_id', '=', 'orders.id'));
+  }
+
+  public function datasets()
+  {
+      return [
+          [
+              'name' => _('Revenue'),
+              'color' => 'primary',
+              'query' => fn ($query) => $query->selectRaw('SUM(order_totals.revenue) AS `value`'),
+          ],
+      ];
+  }
+  ```
+</Tip>

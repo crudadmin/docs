@@ -19,6 +19,7 @@
             "admin/model/migrations",
             "admin/model/localization",
             "admin/model/api",
+            "admin/dashboard/statistics",
             "admin/validation/index",
             "admin/validation/request",
             "admin/commands",

@@ -82,6 +82,13 @@
             ]
           },
           {
+            "group": "Dashboard",
+            "icon": "layout-dashboard",
+            "pages": [
+              "admin/dashboard/statistics"
+            ]
+          },
+          {
             "group": "Validation",
             "icon": "ruler",
             "pages": [
