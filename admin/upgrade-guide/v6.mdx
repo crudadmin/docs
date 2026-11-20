@@ -672,6 +672,14 @@ Methods of `AdminModel` used only by CrudAdmin itself are `private` or `protecte
 - Removed unused methods: `getFieldsWithOptions()`, `getBaseModelTable()`, `returnRelationItems()` and the old relation resolver (`returnAdminRelationship()`, `relationResponse()`, `isAdminRelationLoaded()`, `getRelationFromCache()`). Relations are resolved by `bootRelationships()` since CrudAdmin 5.
 - Removed `AdminModel::$adminBooted`. `$globalPublishable` and `$globalModelPublishable` are private, use `setGlobalPublishable()` and `setGlobalModelPublishable()`. `$callableProperties` and `$localizedResponseLocalArray` are private. `AdminModelModule::$model` is protected, use `getModel()`.
 
+## Deleting a record: isDeletable() and canDeleteAdminRow()
+
+- `canDelete()` of the model is renamed to `isDeletable($row = null)`. Besides `true` and `false` it can return a message or a list of messages telling why the record can not be deleted. Rules can refuse deleting by `isDeletable($row)` too, with data added by `scopeAdminButtons($query)` of the rule.
+- `false` (and every other answer than `true`, nothing or messages) no longer hides the delete button, it disables it. The button is hidden only by `$deletable = false` or a missing `delete` permission.
+- `canBeDeleted()` is renamed to `canDeleteAdminRow()`, without options. The `['reserved' => false]` option is removed: a reserved record is always one of the restrictions of `getDeleteAdminRowRestrictions()` and its delete button stays disabled.
+- `getAllDeletableRelations()` is renamed to `getReferencingRows()`.
+- The REST API refuses deleting such a record with 403 and its messages.
+
 ## Reserved column names
 
 `admin:migrate` reports fields named like a property of the model, for example `table`, `visible`, `hidden`, `casts` or `attributes`. Eloquent returns the property instead of the value of the row, so such a column is unreadable inside the model and, since PHP 8.5, also in other admin models.

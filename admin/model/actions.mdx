@@ -157,6 +157,8 @@ public function __construct($row)
 
 Use `$active = false` when the action makes no sense for the record, and `$disabled` when the administrator should see that it exists but can not be used now.
 
+The delete button is disabled the same way when the record can not be deleted, with the messages of [`isDeletable()`](/admin/model/permissions#deleting-records) of the model and of its rules.
+
 The server refuses a disabled button with the same messages, also when it is run another way than by clicking it: for checked records (nothing runs when it is disabled for any of them, the messages are prefixed with the record id), by a click on the row (`table.clickable`) or by a request of its own. `isDisabled()` and `getDisabledMessages()` of the button read its state.
 
 ### Message title and text

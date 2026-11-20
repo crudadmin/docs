@@ -40,7 +40,7 @@ protected $displayable = true;
 </Info>
 
 ## Deleting records
-{/* feature: model.deletable, model.canDelete() */}
+{/* feature: model.deletable, model.isDeletable() */}
 
 Set to `false` to forbid deleting records. The delete button is not rendered and the `delete` permission is not offered in user groups.
 
@@ -48,16 +48,30 @@ Set to `false` to forbid deleting records. The delete button is not rendered and
 protected $deletable = false;
 ```
 
-A single record can refuse deletion in `canDelete()`. Only `true` allows deleting.
+A single record can refuse deletion in `isDeletable()`. It gets the record (the record itself when called without it) and returns:
+
+| answer | the record |
+| --- | --- |
+| `true` or nothing | can be deleted |
+| `false` | can not be deleted |
+| a message or a list of messages | can not be deleted, the messages tell why |
 
 ```php
-public function canDelete()
+public function isDeletable($row = null)
 {
-    return $this->orders()->doesntExist();
+    $row ??= $this;
+
+    if ($row->orders()->exists()) {
+        return _('The customer has orders and can not be deleted.');
+    }
+
+    return true;
 }
 ```
 
-When a selected record can not be deleted, the delete button shows an error and deletes none of the selected records.
+The delete button of such a record stays in the table, but it is [disabled](/admin/model/actions#disabled-button): its tooltip and a click show the messages. When a selected record can not be deleted, nothing of the selection is deleted and the error tells why. A record can also be refused by [`isDeletable()` of a rule](/admin/model/rules-events#refusing-to-delete-a-record), which suits checks shared by more models or needing data of the table.
+
+`$deletable = false` and a missing `delete` permission hide the button, `isDeletable()` only disables it.
 
 ### Delete options
 
@@ -88,15 +102,18 @@ protected $deletable = [
 </Warning>
 
 ### Checking deletion in code
-{/* feature: model.canBeDeleted() */}
+{/* feature: model.canDeleteAdminRow() */}
 
-`canBeDeleted()` combines `canDelete()`, the `delete` permission of the logged administrator, `$deletable`, `$minimum` and `$reserved`. Custom buttons can use the same check as the delete button.
+Implement `isDeletable()`, but check `canDeleteAdminRow()`: `isDeletable()` is only the answer of the model, the administration decides by all of them.
+
+`canDeleteAdminRow()` combines the `delete` permission of the logged administrator, `$deletable` and the restrictions of `getDeleteAdminRowRestrictions()`: `isDeletable()` of the model, a [reserved](#reserved-records) record and `isDeletable()` of the rules, in this order. Custom buttons can use the same check as the delete button.
 
 ```php
-$this->active = $row->canBeDeleted();
-```
+$this->active = $row->canDeleteAdminRow();
 
-Pass `['reserved' => false]` to skip the reserved check.
+// Messages telling why, true stands for a restriction without a message
+$this->disabled = $row->getDeleteAdminRowRestrictions() ?: false;
+```
 
 ## Reserved records
 {/* feature: model.reserved */}
@@ -116,7 +133,7 @@ public function reserved($row = null)
 }
 ```
 
-The delete button of a reserved record stays in the table, but it is [disabled](/admin/model/actions#disabled-button) and tells that the record is protected. The server checks the reserved ids again when the record is being deleted, so the record is protected even when the request does not come from the button.
+A reserved record is one of the [delete restrictions](#checking-deletion-in-code): its delete button stays in the table, but it is [disabled](/admin/model/actions#disabled-button) and tells that the record is protected. The server checks the reserved ids again when the record is being deleted, so the record is protected even when the request does not come from the button.
 
 The ids can also be changed by a `setReservedProperty($ids)` mutator, on the model itself or in a model module.
 

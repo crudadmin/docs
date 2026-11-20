@@ -61,6 +61,7 @@ Rules can also be returned by a `rules($row)` method, or extended with `setRules
 | `created` | once, after the record is inserted and its relations are synced |
 | `updated` | after the record is saved and its relations are synced, `getOriginal()` returns the previous values |
 | `deleted` | after the record is deleted |
+| `isDeletable` | asks whether the record can be deleted, see [refusing to delete a record](#refusing-to-delete-a-record) |
 | `published`, `unpublished` | after the publish button changed the state |
 
 Every method receives the record. Saving the record inside a rule does not run the rules again.
@@ -75,6 +76,41 @@ public function deleting(AdminModel $row)
     }
 }
 ```
+
+### Refusing to delete a record
+
+A rule can refuse deleting a record in `isDeletable()`, with the same answers as [`isDeletable()` of the model](/admin/model/permissions#deleting-records): `true` or nothing allows it, `false` refuses it, a message or a list of messages refuses it and tells why. The delete button of the record is disabled with the messages of all rules, and the server refuses to delete it.
+
+Data the check needs are added by `scopeAdminButtons($query)` of the rule. It is applied to the rows of the table and to the rows of a pressed button, together with `queryScope()` of the buttons, so the table does not run a query for every row.
+
+```php app/Admin/Rules/GuardOrderDeleting.php
+use Admin\Eloquent\AdminModel;
+use Admin\Eloquent\AdminRule;
+
+class GuardOrderDeleting extends AdminRule
+{
+    public function scopeAdminButtons($query)
+    {
+        $query->withExists('invoices as has_invoice');
+    }
+
+    public function isDeletable(AdminModel $row)
+    {
+        if ($row->status === 'completed') {
+            return _('A completed order can not be deleted.');
+        }
+
+        // Records read elsewhere (an opened record, console, REST API) don't have the column of scopeAdminButtons
+        if ($row->has_invoice ?? $row->invoices()->exists()) {
+            return _('The order has an invoice, cancel the invoice first.');
+        }
+    }
+}
+```
+
+<Warning>
+  `isDeletable()` runs for every record of the table, so it must not change anything. Keep `scopeAdminButtons()` cheap (`withExists`, `withCount`), it is a part of every page of the table. Deleting a record together with its parent ([`deep`](/admin/model/permissions#delete-options)) does not ask the rules of the child records.
+</Warning>
 
 ### Where rules run
 
