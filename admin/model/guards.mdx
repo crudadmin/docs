@@ -1,0 +1,73 @@
+---
+title: "Guards"
+description: "Guards decide whether an action with a record is allowed, e.g. whether a record can be deleted, and tell why not."
+icon: "shield-halved"
+---
+
+## Guards
+{/* feature: model.guards */}
+{/* feature: command.admin:guard */}
+
+A guard is a class deciding whether an action with a record is allowed. Unlike [rules](/admin/model/rules-events#admin-rules) it reacts to no event and changes nothing, it only answers. Guards keep the system consistent, so they run in every interface: the administration, the REST API and console.
+
+Create a guard with the generator, it is placed in `app/Admin/Guards`:
+
+```bash
+php artisan admin:guard Orders/GuardOrderDeleting
+```
+
+Register it in `$guards` of the model. More models can share a guard and a model can have more guards.
+
+```php app/Models/Order.php
+protected $guards = [
+    GuardOrderDeleting::class,
+];
+```
+
+A `guards()` method can return the list instead of the property, a `setGuardsProperty($guards)` mutator or a model module can change it.
+
+## Refusing to delete a record
+
+`isDeletable($row)` answers the same way as [`isDeletable()` of the model](/admin/model/permissions#deleting-records): `true` or nothing allows deleting, `false` refuses it, a message or a list of messages refuses it and tells why. The delete button of the record is [disabled](/admin/model/actions#disabled-button) with the messages of all guards, and the server refuses to delete it, also through the REST API.
+
+Data the check needs are added by `scopeAdminButtons($query)` of the guard. It is applied to the rows of the table and to the rows of a pressed button, together with `queryScope()` of the buttons, so the table does not run a query for every row. A record read elsewhere (an opened record, the REST API, console) is loaded again with it before `isDeletable()` is asked, so the check never needs a query of its own.
+
+```php app/Admin/Guards/GuardOrderDeleting.php
+use Admin\Eloquent\AdminGuard;
+use Admin\Eloquent\AdminModel;
+
+class GuardOrderDeleting extends AdminGuard
+{
+    public function scopeAdminButtons($query)
+    {
+        $query->withExists('invoices as has_invoice');
+    }
+
+    public function isDeletable(AdminModel $row)
+    {
+        if ($row->status === 'completed') {
+            return _('A completed order can not be deleted.');
+        }
+
+        if ($row->has_invoice) {
+            return _('The order has an invoice, it can not be deleted.');
+        }
+
+        return true;
+    }
+}
+```
+
+<Warning>
+  `isDeletable()` runs for every record of the table, so it must not change anything. Keep `scopeAdminButtons()` cheap (`withExists`, `withCount`), it is a part of every page of the table and it is not applied to an opened record. Deleting a record together with its parent ([`deep`](/admin/model/permissions#delete-options)) does not ask the guards of the child records.
+</Warning>
+
+## Calling guards in code
+
+`runAdminGuard($method, $arguments, $callback)` calls a method of every guard of the model which declares it and passes each answer to the callback. The administration decides about deleting by [`canDeleteAdminRow()`](/admin/model/permissions#checking-deletion-in-code), which asks the guards together with the model and reserved records.
+
+```php
+$row->runAdminGuard('isDeletable', [$row], function ($answer) {
+    // true, false, a message or a list of messages
+});
+```

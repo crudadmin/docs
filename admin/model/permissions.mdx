@@ -69,7 +69,7 @@ public function isDeletable($row = null)
 }
 ```
 
-The delete button of such a record stays in the table, but it is [disabled](/admin/model/actions#disabled-button): its tooltip and a click show the messages. When a selected record can not be deleted, nothing of the selection is deleted and the error tells why. A record can also be refused by [`isDeletable()` of a rule](/admin/model/rules-events#refusing-to-delete-a-record), which suits checks shared by more models or needing data of the table.
+The delete button of such a record stays in the table, but it is [disabled](/admin/model/actions#disabled-button): its tooltip and a click show the messages. When a selected record can not be deleted, nothing of the selection is deleted and the error tells why. A record can also be refused by [`isDeletable()` of a guard](/admin/model/guards#refusing-to-delete-a-record), which suits checks shared by more models or needing data of the table.
 
 `$deletable = false` and a missing `delete` permission hide the button, `isDeletable()` only disables it.
 
@@ -108,7 +108,7 @@ A replica of a model on the same table (a class implementing `AdminModelReplica`
 
 Implement `isDeletable()`, but check `canDeleteAdminRow()`: `isDeletable()` is only the answer of the model, the administration decides by all of them.
 
-`canDeleteAdminRow()` combines the `delete` permission of the logged administrator, `$deletable` and the restrictions of `getDeleteAdminRowRestrictions()`: `isDeletable()` of the model, a [reserved](#reserved-records) record and `isDeletable()` of the rules, in this order. Custom buttons can use the same check as the delete button.
+`canDeleteAdminRow()` combines the `delete` permission of the logged administrator, `$deletable` and the restrictions of `getDeleteAdminRowRestrictions()`: `isDeletable()` of the model, a [reserved](#reserved-records) record and `isDeletable()` of the [guards](/admin/model/guards), in this order. Custom buttons can use the same check as the delete button.
 
 ```php
 $this->active = $row->canDeleteAdminRow();

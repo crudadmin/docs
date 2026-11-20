@@ -674,7 +674,7 @@ Methods of `AdminModel` used only by CrudAdmin itself are `private` or `protecte
 
 ## Deleting a record: isDeletable() and canDeleteAdminRow()
 
-- `canDelete()` of the model is renamed to `isDeletable($row = null)`. Besides `true` and `false` it can return a message or a list of messages telling why the record can not be deleted. Rules can refuse deleting by `isDeletable($row)` too, with data added by `scopeAdminButtons($query)` of the rule.
+- `canDelete()` of the model is renamed to `isDeletable($row = null)`. Besides `true` and `false` it can return a message or a list of messages telling why the record can not be deleted. [Guards](/admin/model/guards) registered in `$guards` can refuse deleting by `isDeletable($row)` too, with data added by `scopeAdminButtons($query)` of the guard.
 - `false` (and every other answer than `true`, nothing or messages) no longer hides the delete button, it disables it. The button is hidden only by `$deletable = false` or a missing `delete` permission.
 - `canBeDeleted()` is renamed to `canDeleteAdminRow()`, without options. The `['reserved' => false]` option is removed: a reserved record is always one of the restrictions of `getDeleteAdminRowRestrictions()` and its delete button stays disabled.
 - `getAllDeletableRelations()` is renamed to `getReferencingRows()`.

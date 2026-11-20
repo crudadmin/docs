@@ -74,6 +74,7 @@
               "admin/model/layouts",
               "admin/model/history",
               "admin/model/rules-events",
+              "admin/model/guards",
               "admin/model/uploads",
               "admin/model/migrations",
               "admin/model/relations",

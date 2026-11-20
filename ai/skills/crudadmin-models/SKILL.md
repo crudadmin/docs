@@ -1,6 +1,6 @@
 ---
 name: crudadmin-models
-description: "Build and configure CrudAdmin admin models: parameters, permissions, listing, settings, tree and ordering, buttons, layouts, history, rules and events, uploads, migrations, localization, API and validation of requests. Activates when working with classes extending Admin\\Eloquent\\AdminModel, model properties like $settings, $buttons, $belongsToModel, $sortable, $publishable, or php artisan admin:* commands."
+description: "Build and configure CrudAdmin admin models: parameters, permissions, listing, settings, tree and ordering, buttons, layouts, history, rules and events, guards, uploads, migrations, localization, API and validation of requests. Activates when working with classes extending Admin\\Eloquent\\AdminModel, model properties like $settings, $buttons, $guards, $belongsToModel, $sortable, $publishable, or php artisan admin:* commands."
 ---
 
 # CrudAdmin admin models
@@ -9,7 +9,8 @@ description: "Build and configure CrudAdmin admin models: parameters, permission
 
 - Creating or changing an admin model, a class extending `Admin\Eloquent\AdminModel`.
 - Changing what the administration shows for a model: permissions, listing, search, filters, exports, settings, the menu.
-- Adding buttons, layouts, admin rules, hooks or modules to a model.
+- Adding buttons, layouts, admin rules, guards, hooks or modules to a model.
+- Refusing an action with a record (e.g. deleting it) by a guard created with `php artisan admin:guard Name`.
 - Running or debugging `php artisan admin:migrate` and the other `admin:*` commands.
 - Validating a request with the rules of an admin model.
 
