@@ -116,7 +116,7 @@ public function reserved($row = null)
 }
 ```
 
-The delete button of a reserved record stays in the table, but it is disabled. The server checks the reserved ids again when the record is being deleted, so the record is protected even when the request does not come from the button.
+The delete button of a reserved record stays in the table, but it is [disabled](/admin/model/actions#disabled-button) and tells that the record is protected. The server checks the reserved ids again when the record is being deleted, so the record is protected even when the request does not come from the button.
 
 The ids can also be changed by a `setReservedProperty($ids)` mutator, on the model itself or in a model module.
 

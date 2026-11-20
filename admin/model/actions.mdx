@@ -132,6 +132,33 @@ class ChangeOrderStatusButton extends Button
 
 In `__construct` you can change the button for the record passed to it. `$active = false` hides the button for that record, and the server refuses to run it for the record.
 
+### Disabled button
+
+A disabled button stays in the table, but it can not be pressed. Set `$disabled` in `__construct` to `true`, or to a message (a list of messages) telling why:
+
+```php app/Admin/Buttons/ChangeOrderStatusButton.php
+public function __construct($row)
+{
+    if ($row->invoice_id) {
+        $this->disabled = 'An invoiced order can not be changed.';
+    }
+
+    if ($row->status == 'archived') {
+        $this->disabled = ['The order is archived.', 'Restore it first.'];
+    }
+}
+```
+
+| `$disabled` | the button |
+| --- | --- |
+| `false` | works as usual (default) |
+| `true` | is faded and can not be clicked |
+| a message or a list of messages | is faded, its tooltip lists the messages and a click shows them in a warning instead of running the action |
+
+Use `$active = false` when the action makes no sense for the record, and `$disabled` when the administrator should see that it exists but can not be used now.
+
+The server refuses a disabled button with the same messages, also when it is run another way than by clicking it: for checked records (nothing runs when it is disabled for any of them, the messages are prefixed with the record id), by a click on the row (`table.clickable`) or by a request of its own. `isDisabled()` and `getDisabledMessages()` of the button read its state.
+
 ### Message title and text
 
 To return plain text or HTML, use one of `message`, `success`, `error` or `warning`.
