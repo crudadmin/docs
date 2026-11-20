@@ -101,6 +101,8 @@ protected $deletable = [
   An empty array disables deleting, the same as `false`.
 </Warning>
 
+A replica of a model on the same table (a class implementing `AdminModelReplica`, e.g. an `AdminView` or a section extending the model) owns the child models of the original model, so `deep` deletes their records also when the record is deleted through the replica.
+
 ### Checking deletion in code
 {/* feature: model.canDeleteAdminRow() */}
 
