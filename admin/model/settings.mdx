@@ -282,7 +282,7 @@ protected $settings = [
 ];
 ```
 
-By default the search bar appears when the table has at least 3 rows. The column select is as wide as the name of the selected column, at most 80rem. With `search.columns`, a new search starts in `search.column`, or in the first listed column. Filter buttons are defined by [`getFilterStates()`](/admin/model/listing#filter-buttons), which fills `filter.items` automatically. `'filter.enabled' => false` hides them.
+Without `pagination.limits` the table offers 5 to 500 rows per page, and 1000 when no column has a column component and at most 15 columns are shown. A long page renders only the rows on screen in full. By default the search bar appears when the table has at least 3 rows. The column select is as wide as the name of the selected column, at most 80rem. With `search.columns`, a new search starts in `search.column`, or in the first listed column. Filter buttons are defined by [`getFilterStates()`](/admin/model/listing#filter-buttons), which fills `filter.items` automatically. `'filter.enabled' => false` hides them.
 
 ## Form behaviour
 {/* feature: settings.form.enabled, settings.form.modal, settings.form.actions, settings.form.header, settings.form.footer, settings.form.autocomplete, settings.layout.header, settings.tabs.enabled, settings.tabs.default, settings.tabs.autoload, settings.tabs.name, settings.form.autoreset, settings.table.refresh_interval, settings.table.refresh_in_background, settings.table.reload_on_update */}
