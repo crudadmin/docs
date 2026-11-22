@@ -801,3 +801,8 @@ The models set is keyed by class name and ordered by the administration, not by 
 
 - The rows and the table export of a child model (`$belongsToModel`) requested without a parent row are refused with 404, and `/admin#/page/<child table>` shows no table. In CrudAdmin 5 any child model could be listed by changing the url.
 - A child model which is listed without a parent on purpose (an own component with `ModelRowsBuilder`, the table of a relation field) sets `protected $standalone = true;`. Models with `$inMenu = true`, models without a parent and models which are their own parent are not affected.
+
+## Own account in the user menu
+
+- Every administrator can edit their own account through **Upraviť účet** in the user menu, also without any permission to the administrators module. Only `username`, `email`, `phone`, `password` and one image field (`avatar`, `photo` or `image`) which the auth model has are offered; changing the email or the password requires the current password. See [editing the own account](/admin/model/permissions#editing-the-own-account).
+- A project which must not allow it returns `false` from `canEditOwnAccount()` on the auth model, or limits the columns with `getAccountFields()`. Custom routes or methods named `account` / `getAccountFields()` on the auth model may collide.

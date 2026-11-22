@@ -285,6 +285,30 @@ public function canAccessOtherAccounts()
 }
 ```
 
+### Editing the own account
+{/* feature: model.canEditOwnAccount() */}
+
+Every administrator can edit their own account through **Upraviť účet** in the user menu, also without any permission to the administrators module. The form is separate from the module: it reads and writes only the logged administrator through `/admin/api/account`, which never takes an id, and offers only these columns:
+
+- `username`, `email`, `phone` and `password` (`getAccountFields()`), each only when the auth model has its field,
+- the first single file field of `avatar`, `photo` and `image` (`getAccountImageFields()`), no field means no image input.
+
+Other columns, roles, permissions or assignments can not be changed there, other keys of the request are ignored. The values are validated by Laravel: required fields, `min` and `max` of the fields, a unique email, a confirmed password and an image. Changing the email or the password requires the current password.
+
+Change the offered columns or switch the form off on the auth model:
+
+```php app/Models/Admin.php
+public function getAccountFields()
+{
+    return ['username', 'email', 'password'];
+}
+
+public function canEditOwnAccount()
+{
+    return $this->is_shared_account !== true;
+}
+```
+
 ### Restricting records by assignment
 {/* feature: model.filterRowsByColumns() */}
 
@@ -408,6 +432,7 @@ Every way to the records of a module in the administration, and what guards it. 
 | History module (the log of all modules) | only the log of accessible records of restricted modules |
 | Private files, admin downloads | the file has to belong to an accessible record |
 | Statistics of the dashboard | access rules of the model of the statistic |
+| Own account form (`/admin/api/account`) | only the logged administrator and the columns of `getAccountFields()`, see [editing the own account](#editing-the-own-account) |
 | REST API (`crudadmin/api`) | the same `RowReader` and `RowWriter` as the administration |
 
 Own queries of a project during an administration request (a button, a column component, a controller of an own page) are filtered by the access rules too, because the rules are a global scope of the model. Queries outside the administration are not: the frontend, the API of the application, console and queue need their own conditions.
