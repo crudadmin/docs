@@ -154,9 +154,7 @@ class ReallocateItemButton extends Button
 }
 ```
 
-<Warning>
-In a table of child records (for example order items under an order), the request applies `scopeAdminRows()` of the parent model to every query of that model until the request ends, also to a relation loaded by a button. When the parent scope filters records or adds counts, sums or eager loads, load the parent without it: `->with(['order' => fn ($query) => $query->withoutGlobalScope('adminRows')])`.
-</Warning>
+The parent loaded this way is a plain record: `scopeAdminRows()` of the parent model is not applied to it, so its counts and sums are not there. Load the ones the button needs in `queryScope()` too.
 
 ### Disabled button
 

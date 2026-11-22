@@ -194,6 +194,21 @@ if ( admin()->hasAccess(StockImport::class, 'revert_import') ) {
 
 Groups store only keys returned by the module, keys removed later are ignored. An inactive module has no permissions.
 
+## Data access
+
+Permissions of user groups decide which modules an administrator opens and what they may do there. Which **records** of a module they see is decided separately. CrudAdmin offers these ways, from the broadest to the most specific:
+
+| Way | Defined on | Restricts | Use when |
+| --- | --- | --- | --- |
+| [Own account only](#own-account-only) | auth model, `view_others` permission | the administrators module to the logged account | administrators must not see each other |
+| [Assignment columns](#restricting-records-by-assignment) | auth model, `filterRowsByColumns()` | every module related to the assigned company, branch or school | administrators belong to a tenant (school, company, warehouse) |
+| [`hasAccessFilter`](/admin/model/fields/relations#restricting-rows-by-the-administrator) | a relation field of the module | the module by that field | a module is related to the tenant by a field, not by `$belongsToModel` |
+| [Parents of `$belongsToModel`](#grandchildren-and-deeper-models) | nothing, automatic | grandchildren and deeper models | always, through the assignment columns |
+| [`scopeAdminRows`](#manual-filters-in-scopeadminrows) | the module | the module by any query | rules which do not fit the assignment columns |
+| [Reserved records](#reserved-records), [guards](/admin/model/guards), [`isDeletable()`](#checking-deletion-in-code) | the module | deleting single records | records must stay, but stay visible |
+
+Restricted records are filtered on the server. A crafted request can not reach them, hiding a column or a button in the interface does not restrict anything.
+
 ### Own account only
 {/* feature: model.canViewAllRowsAccordingToLoggedUser() */}
 
@@ -229,10 +244,44 @@ public function filterRowsByColumns()
 }
 ```
 
-- `schools` lists only the assigned school, child models of `School` are filtered by `school_id`.
-- Other modules are filtered by relation fields with the [`hasAccessFilter`](/admin/model/fields/relations#restricting-rows-by-the-administrator) parameter.
-- A `belongsToMany` column filters by all assigned ids.
-- Deeper models are filtered through their parents of `$belongsToModel`, see below.
+The returned keys tell what to filter by, the modules themselves are not listed anywhere. CrudAdmin decides for every module on its own, by its relations to the table of the key (`schools` here):
+
+| The module | Filter |
+| --- | --- |
+| is the table itself (`School`) | `where id = <assigned id>` |
+| has the table in `$belongsToModel` (`Instructor` of a `School`) | `where school_id = <assigned id>` |
+| has a `belongsTo` / `belongsToMany` field to the table with [`hasAccessFilter`](/admin/model/fields/relations#restricting-rows-by-the-administrator) | by that field |
+| has none of these, but a parent of `$belongsToModel` leads to the table | through the parents, see [grandchildren](#grandchildren-and-deeper-models) |
+| has no path to the table (`CoursesType`) | not filtered |
+
+Supported keys:
+
+- A `belongsTo` field of the auth model (`school_id`) filters by its value.
+- A `belongsToMany` field (`schools`) filters by all ids assigned in its pivot table.
+- `id` restricts the auth table itself to the logged account.
+- Several keys can be returned, each one filters the modules related to its table.
+
+An application with more auth models (super administrators in `admins`, school administrators in `schools_admins`, instructors in `instructors`) returns different keys from each of them. The same module is filtered differently, or not at all, by who is logged in. A super administrator without keys sees every record.
+
+The filter is a global scope (`adminPermissions`) of every model in an administration request. It applies to the table, the record count, opening, updating and deleting a record, buttons, exports, the options of relation fields and any query of the model you run during the request. Queries outside the administration (frontend, API of the application, console) are not filtered.
+
+#### Protecting a module on two fronts
+
+A module tied directly to the tenant is safest with both the parent and the field. Each of them filters by the same column on its own, so the record stays protected when one of them is changed later:
+
+```php app/Models/Instructor.php
+protected $belongsToModel = School::class;
+
+public function fields()
+{
+    return [
+        // The same school_id column, filtered also when $belongsToModel changes
+        'school' => 'name:School|belongsTo:schools,name|hasAccessFilter',
+    ];
+}
+```
+
+A module whose parent is not the tenant (an event of a course of a school) gets the column with `hasAccessFilter` too. It is then filtered exactly by its own column instead of through its parents, which is also faster on large tables.
 
 #### Grandchildren and deeper models
 
@@ -246,7 +295,7 @@ protected $belongsToModel = [
 ];
 ```
 
-- A school administrator sees the stages of the courses of their school. Stages of other schools are not returned, also not when another school course is opened as the parent.
+- A school administrator sees the stages of the courses of their school. Stages of other schools are not returned, a course of another school passed as the parent is [refused](#records-of-a-child-module-under-a-parent).
 - A parent which does not lead to the filtered table (`CoursesType`) is ignored. A record assigned to none of the parents which lead to it (a global stage of a course type) is hidden. A model with no such parent at all is not filtered.
 - A model which is its own parent, or a cycle of parents, is not followed again, and the path ends after 10 models.
 - A filter of the model itself (`hasAccessFilter`, a child of `School`) is used instead of the parents, it is exact and faster. Add one to a large table queried often.
@@ -254,6 +303,53 @@ protected $belongsToModel = [
 <Warning>
   An administrator without an assigned value sees no related records.
 </Warning>
+
+### Manual filters in scopeAdminRows
+
+When the access does not follow an assignment column (warehouses picked by a permission, records of a status), filter the module in [`scopeAdminRows`](/admin/model/listing#filtering-rows-in-the-administration). It applies to the same requests: the table, opening and updating a record, buttons and exports.
+
+`scopeAdminRows` belongs to its own module only, children of the module do not inherit it. Every child with a page of its own, and every child which can be listed under another parent, has to filter itself, usually through its parent:
+
+```php app/Models/Order.php
+public function scopeAdminRows($query)
+{
+    if ( admin()->hasAccess(self::class, 'all_warehouses') === false ) {
+        $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id'));
+    }
+}
+```
+
+```php app/Models/OrdersItem.php
+public function scopeAdminRows($query)
+{
+    // Items of orders of the warehouses of the administrator, Order::scopeAdminRows() does not reach them
+    if ( admin()->hasAccess(Order::class, 'all_warehouses') === false ) {
+        $query->whereHas('order', fn ($query) => $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id')));
+    }
+}
+```
+
+Prefer the assignment columns when the access follows a tenant: they reach every related module and grandchild without code in each of them.
+
+### Records of a child module under a parent
+
+A child module opened in the form of a record lists its records under that record. The parent is checked first, as the administrator sees it in the parent module: through its `scopeAdminRows`, the scopes of its modules and the assignment columns. A parent out of them, or a parent which does not exist, is refused with 404, so a crafted request can not list the child records of an order of another warehouse. The same check guards the [table export](/admin/model/listing#exports) of a child module and `RowReader`.
+
+The check protects the child records only under a parent. The page of the child module itself (`/admin#/page/orders_items`) lists every record the child module allows, so a child module which belongs to a tenant still needs a filter of its own, as `OrdersItem` above.
+
+<Info>
+  The scopes of the parent are applied to the check only. Other queries of the parent model in the same request (a relation loaded by a button or a column) do not get the joins, sums and conditions of its `scopeAdminRows`.
+</Info>
+
+### Checking a new module
+
+Before a module goes to production in an application with restricted administrators:
+
+1. Find the path of the module to the tenant: `$belongsToModel`, a field with `hasAccessFilter`, or its parents. A module without any path is visible to every administrator.
+2. A module which belongs to a tenant but has no path to it gets a `hasAccessFilter` field, or a filter in `scopeAdminRows`.
+3. Log in as an administrator of one tenant and open the module on its own page (`/admin#/page/<table>`). Only records of the tenant are listed.
+4. Request the child modules with a record of another tenant as the parent. The request is refused with 404.
+5. Cover the rule by a test in the `security` group of the application, a later change of the relations then can not open it unnoticed.
 
 ### Private files
 {/* feature: model.hasFileAccess() */}

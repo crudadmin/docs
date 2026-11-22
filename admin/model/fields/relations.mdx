@@ -370,6 +370,7 @@ public function fields()
 
 - `belongsTo` rows are filtered where `school_id` equals the administrator value.
 - `belongsToMany` rows are filtered to those having the value in the pivot table.
+- Every way of restricting records, and how they work together, is described in [data access](/admin/model/permissions#data-access).
 - The `schools` table itself and the options of every relation select pointing to it contain only the permitted rows.
 - Relations without `hasAccessFilter` are not filtered.
 
