@@ -344,36 +344,28 @@ Relation fields can show buttons which open the related model in a modal window.
 - `canEdit` and `canView` need a selected value and are not available for `belongsToMany`. `canAdd` on `belongsToMany` appends the new record to the selection.
 - On a field with `filterBy` the buttons appear once the filter field has a value, and a new record gets the filter value.
 
-## Restricting rows by the administrator
-{/* feature: field.hasAccessFilter */}
+## Inheriting access from a relation
+{/* feature: field.inheritAccess */}
 
-An administrator can be assigned to a record, for example to a school. Return the column from `filterRowsByColumns()` on the admin (auth) model:
-
-```php app/Models/User.php
-public function filterRowsByColumns()
-{
-    return ['school_id'];
-}
-```
-
-Every relation to the same table marked with `hasAccessFilter` then limits rows to the administrator's value.
+`inheritAccess` tells that a record of the module is accessible only to administrators who may access the record selected in this field. The module inherits the [access rules](/admin/model/permissions#data-access) of the related module, the same way a child module inherits them from its parent. It is how a rule of a tenant (a school, a warehouse) reaches modules which only point to it, see [restricting administrators to a tenant](/admin/model/permissions#restricting-administrators-to-a-tenant).
 
 ```php app/Models/Course.php
 public function fields()
 {
     return [
-        'school' => 'name:School|belongsTo:schools,name|hasAccessFilter',
-        'schools' => 'name:Schools|belongsToMany:schools,name|hasAccessFilter',
+        'school' => 'name:School|belongsTo:schools,name|inheritAccess',
+        'schools' => 'name:Schools|belongsToMany:schools,name|inheritAccess',
     ];
 }
 ```
 
-- `belongsTo` rows are filtered where `school_id` equals the administrator value.
-- `belongsToMany` rows are filtered to those having the value in the pivot table.
-- Every way of restricting records, and how they work together, is described in [data access](/admin/model/permissions#data-access).
-- The `schools` table itself and the options of every relation select pointing to it contain only the permitted rows.
-- Relations without `hasAccessFilter` are not filtered.
+- `belongsTo`: the record is visible when the administrator may access its school. A record with an empty field is hidden from restricted administrators.
+- `belongsToMany`: the record is visible when at least one of its schools is accessible.
+- The related module does not need rules of its own. A stock with `'location' => 'belongsTo:locations,name|inheritAccess'` follows its location, which follows its warehouse.
+- Child modules of `$belongsToModel` inherit the restriction of the module.
+- Relations without `inheritAccess` do not restrict the records of the module, e.g. the current warehouse of a user.
+- When the rules of the related module do not restrict the logged administrator, the parameter adds nothing to the query.
 
-<Warning>
-  The filter restricts listing and options only. Submitted values are not validated against it.
-</Warning>
+<Note>
+  The parameter was named `hasAccessFilter` before CrudAdmin 6. The old name is refused with an exception, `php artisan admin:upgrade:fields` renames it.
+</Note>

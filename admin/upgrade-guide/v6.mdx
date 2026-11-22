@@ -7,7 +7,7 @@ icon: "arrow-right-left"
 
 ## Upgrade commands
 
-- The `admin:upgrade` command and its steps (`admin:upgrade:config`, `:settings`, `:fields`, `:icons`, `:navigation`, `:dates`, `:methods`) rewrite source files. The step `admin:upgrade:cache` only reports closures in config files and `env()` outside them, which have to be changed by hand; it fails while any is left. The last step, `admin:upgrade:access`, lists `scopeAdminRows()` methods reading the logged administrator for a review, see [access rules](#access-rules-moved-to-scopeadminaccess); it never fails. Run them in a local working tree and commit the result; in the `production` environment they refuse to run unless `--force` is passed. `admin:upgrade --force` forwards the option to every step.
+- The `admin:upgrade` command and its steps (`admin:upgrade:config`, `:settings`, `:fields`, `:icons`, `:navigation`, `:dates`, `:methods`) rewrite source files. The step `admin:upgrade:cache` only reports closures in config files and `env()` outside them, which have to be changed by hand; it fails while any is left. The last step, `admin:upgrade:access`, reports `filterRowsByColumns()` methods which have to be replaced by [a rule of the tenant model](#the-tenant-rule-replaces-filterrowsbycolumns) and lists `scopeAdminRows()` methods reading the logged administrator for a review, see [access rules of models](#access-rules-moved-to-scopeadminaccess); it never fails. Run them in a local working tree and commit the result; in the `production` environment they refuse to run unless `--force` is passed. `admin:upgrade --force` forwards the option to every step.
 
 ## Modals and toasts moved to @crudadmin/helpers
 
@@ -774,9 +774,25 @@ The models set is keyed by class name and ordered by the administration, not by 
 
 ## Row filters of deeper models
 
-- `filterRowsByColumns()` filters also models deeper than the children of the filtered table: a model without a filter of its own (no parent of `$belongsToModel` being the filtered table, no `hasAccessFilter` field) is filtered through its parents, up to the first filtered one. In CrudAdmin 5 such grandchildren were not filtered at all, an administrator of one school read the records of every school in them.
+- Row filters of the administrator (`filterRowsByColumns()`, in CrudAdmin 6 [the rule of the tenant model](#the-tenant-rule-replaces-filterrowsbycolumns)) filter also models deeper than the children of the filtered table: a model without a filter of its own (no parent of `$belongsToModel` being the filtered table, no `inheritAccess` field) is filtered through its parents, up to the first filtered one. In CrudAdmin 5 such grandchildren were not filtered at all, an administrator of one school read the records of every school in them.
 - A record of such a model assigned to none of its parents leading to the filtered table is hidden from the restricted administrator, records which were global before disappear. Assign them to a parent, or give the model a filter of its own when they have to stay visible.
 - Parents which do not lead to the filtered table are ignored and models without such parents stay unfiltered. See [grandchildren and deeper models](/admin/model/permissions#grandchildren-and-deeper-models).
+
+## The tenant rule replaces filterRowsByColumns
+
+- `filterRowsByColumns()` of the auth model is removed. An auth model still declaring it makes every request of that administrator fail with an exception, so the missing filter can not open the data silently.
+- The restriction is declared where it belongs: in `scopeAdminAccess($query)` of the model the returned column pointed to (`School` for `school_id`), or of a guard in its `$guards` (`php artisan admin:guard GuardSchoolAccess --access`). The rule restricts that model to the value of the column (`$query->where('schools.id', admin()->school_id)`), `isActive($admin)` of the guard tells for which administrators it applies (the auth models which declared the method). See [restricting administrators to a tenant](/admin/model/permissions#restricting-administrators-to-a-tenant).
+- Models leading to that model inherit the rule as before: its child models of `$belongsToModel`, and models with a marked relation field.
+- The `hasAccessFilter` field parameter is renamed to `inheritAccess`. `php artisan admin:upgrade:fields` renames it; a field still using the old name fails with an exception.
+- `inheritAccess` inherits the access rules of any related model, not only of the tenant: a field pointing to a model which is restricted itself (a location of a warehouse) restricts the rows through it.
+- A model with an `inheritAccess` field and a parent of `$belongsToModel` leading to the tenant is checked by both. Before, the field replaced the check through the parents.
+- A record with an empty `inheritAccess` field is hidden from restricted administrators, a `null` value of the administrator no longer matches records with an empty column.
+- `php artisan admin:upgrade:access` reports every `filterRowsByColumns()` with its columns and the steps to replace it. The guard is not generated: for whom it applies is a decision of the project.
+
+## Guards can be switched off for an administrator
+
+- A guard may declare `isActive($admin)`. Returning `false` skips the whole guard for the logged administrator: its access rules, `scopeAdminButtons()` and `isDeletable()`. Guards without the method are active as before.
+- `php artisan admin:guard Name --access` creates a guard with `isActive()` and `scopeAdminAccess()` only.
 
 ## Child tables check their parent
 

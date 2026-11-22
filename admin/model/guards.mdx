@@ -44,6 +44,25 @@ class GuardOrderWarehouses extends AdminGuard
 }
 ```
 
+`php artisan admin:guard GuardOrderWarehouses --access` creates a guard with only `isActive()` and `scopeAdminAccess()`.
+
+A guard on the module administrators belong to (a warehouse, company or school) restricts the whole administration: every module leading to it inherits the rule, see [restricting administrators to a tenant](/admin/model/permissions#restricting-administrators-to-a-tenant).
+
+## Switching a guard off for an administrator
+{/* feature: model.guards */}
+
+`isActive($admin)` tells whether the guard applies to the logged administrator. An inactive guard is skipped as a whole: its access rules, `scopeAdminButtons()` and `isDeletable()`.
+
+```php app/Admin/Guards/GuardOrderWarehouses.php
+public function isActive($admin)
+{
+    return $admin->hasAccess(Order::class, 'all_warehouses') === false;
+}
+```
+
+- The method is optional, a guard without it is always active.
+- Without a logged administrator (console, queue, frontend) nobody can be asked and every guard is active. Access rules are not applied there anyway, `isDeletable()` is.
+
 ## Refusing to delete a record
 
 `isDeletable($row)` answers the same way as [`isDeletable()` of the model](/admin/model/permissions#deleting-records): `true` or nothing allows deleting, `false` refuses it, a message or a list of messages refuses it and tells why. The delete button of the record is [disabled](/admin/model/actions#disabled-button) with the messages of all guards, and the server refuses to delete it, also through the REST API.
