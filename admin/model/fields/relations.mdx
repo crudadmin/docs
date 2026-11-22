@@ -365,6 +365,7 @@ public function fields()
 - Child modules of `$belongsToModel` inherit the restriction of the module.
 - Relations without `inheritAccess` do not restrict the records of the module, e.g. the current warehouse of a user.
 - When the rules of the related module do not restrict the logged administrator, the parameter adds nothing to the query.
+- The related module, or a module it inherits from, has to have access rules. A mark pointing to a module without any rule throws an exception, so a removed rule can not open the records silently.
 
 <Note>
   The parameter was named `hasAccessFilter` before CrudAdmin 6. The old name is refused with an exception, `php artisan admin:upgrade:fields` renames it.

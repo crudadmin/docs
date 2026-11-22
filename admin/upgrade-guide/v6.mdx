@@ -781,18 +781,22 @@ The models set is keyed by class name and ordered by the administration, not by 
 ## The tenant rule replaces filterRowsByColumns
 
 - `filterRowsByColumns()` of the auth model is removed. An auth model still declaring it makes every request of that administrator fail with an exception, so the missing filter can not open the data silently.
-- The restriction is declared where it belongs: in `scopeAdminAccess($query)` of the model the returned column pointed to (`School` for `school_id`), or of a guard in its `$guards` (`php artisan admin:guard GuardSchoolAccess --access`). The rule restricts that model to the value of the column (`$query->where('schools.id', admin()->school_id)`), `isActive($admin)` of the guard tells for which administrators it applies (the auth models which declared the method). See [restricting administrators to a tenant](/admin/model/permissions#restricting-administrators-to-a-tenant).
+- The restriction is declared where it belongs: in `scopeAdminAccess($query)` of the model the returned column pointed to (`School` for `school_id`), or of an access guard in its `$guards` (`php artisan admin:guard GuardSchoolAccess --access`). The rule restricts that model to the value of the column (`$query->where('schools.id', admin()->school_id)`), `isActive($admin)` of the guard tells for which administrators it applies (the auth models which declared the method). See [restricting administrators to a tenant](/admin/model/permissions#restricting-administrators-to-a-tenant).
 - Models leading to that model inherit the rule as before: its child models of `$belongsToModel`, and models with a marked relation field.
 - The `hasAccessFilter` field parameter is renamed to `inheritAccess`. `php artisan admin:upgrade:fields` renames it; a field still using the old name fails with an exception.
 - `inheritAccess` inherits the access rules of any related model, not only of the tenant: a field pointing to a model which is restricted itself (a location of a warehouse) restricts the rows through it.
 - A model with an `inheritAccess` field and a parent of `$belongsToModel` leading to the tenant is checked by both. Before, the field replaced the check through the parents.
 - A record with an empty `inheritAccess` field is hidden from restricted administrators, a `null` value of the administrator no longer matches records with an empty column.
+- A field marked with `inheritAccess` (`hasAccessFilter` before) pointing to a model without any access rules throws an exception. Add the rule to that model, or remove the mark.
+- Auth models may declare `protected $restrictedBy = [School::class];`: a request of an administrator whom the rules of the listed models do not restrict is refused with an exception. See [administrators who are always restricted](/admin/model/permissions#administrators-who-are-always-restricted).
 - `php artisan admin:upgrade:access` reports every `filterRowsByColumns()` with its columns and the steps to replace it. The guard is not generated: for whom it applies is a decision of the project.
 
 ## Guards can be switched off for an administrator
 
 - A guard may declare `isActive($admin)`. Returning `false` skips the whole guard for the logged administrator: its access rules, `scopeAdminButtons()` and `isDeletable()`. Guards without the method are active as before.
-- `php artisan admin:guard Name --access` creates a guard with `isActive()` and `scopeAdminAccess()` only.
+- `scopeAdminAccess()` of a guard is allowed only in an access guard, a guard extending `Admin\Eloquent\AdminAccessGuard`. A plain `AdminGuard` declaring it throws an exception. `php artisan admin:guard Name --access` creates an access guard with `isActive()` and `scopeAdminAccess()`, and its security test.
+- Access guards are checked: each one in `app/Admin/Guards` has to be registered in `$guards` of a model and covered by a written test in `tests/Feature/Access/{Guard}Test.php`. With `APP_DEBUG=true` a problem refuses every request of the administration, otherwise the result saved by `php artisan admin:access:check` (run by `optimize`) decides. Set `access.tests` of `config/admin.php` to `false` to skip the tests, see [protection against a removed rule](/admin/model/permissions#protection-against-a-removed-rule).
+- `php artisan admin:access:lock` writes an optional access lock (`bootstrap/admin-access.json`), `admin:access:check` fails on a change which the lock does not confirm.
 
 ## Child tables check their parent
 

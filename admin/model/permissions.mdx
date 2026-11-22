@@ -200,8 +200,8 @@ Permissions of user groups decide which modules an administrator opens and what 
 
 | Way | Defined on | Restricts | Use when |
 | --- | --- | --- | --- |
-| [`scopeAdminAccess`](#access-rules-in-scopeadminaccess) | the module or its [guard](/admin/model/guards) | the module and every child module under it | **the recommended way** for any rule: warehouses, statuses, owners |
-| [A guard on the tenant](#restricting-administrators-to-a-tenant) | the module administrators belong to: a warehouse, company or school | that module and every module leading to it | administrators belong to a tenant and the whole administration follows it |
+| [`scopeAdminAccess`](#access-rules-in-scopeadminaccess) | the module or its [access guard](/admin/model/guards#access-guards) | the module and every child module under it | **the recommended way** for any rule: warehouses, statuses, owners |
+| [An access guard on the tenant](#restricting-administrators-to-a-tenant) | the module administrators belong to: a warehouse, company or school | that module and every module leading to it | administrators belong to a tenant and the whole administration follows it |
 | [`inheritAccess`](/admin/model/fields/relations#inheriting-access-from-a-relation) | a relation field of the module | the module by the record in that field | a module leads to the tenant by a field, not by `$belongsToModel` |
 | [Own account only](#own-account-only) | auth model, `view_others` permission | the administrators module to the logged account | administrators must not see each other |
 | [Reserved records](#reserved-records), [guards](/admin/model/guards), [`isDeletable()`](#checking-deletion-in-code) | the module | deleting single records | records must stay, but stay visible |
@@ -319,9 +319,9 @@ php artisan admin:guard GuardAssignedWarehouses --access
 ```
 
 ```php app/Admin/Guards/GuardAssignedWarehouses.php
-use Admin\Eloquent\AdminGuard;
+use Admin\Eloquent\AdminAccessGuard;
 
-class GuardAssignedWarehouses extends AdminGuard
+class GuardAssignedWarehouses extends AdminAccessGuard
 {
     // For whom the guard applies, an inactive guard restricts nothing
     public function isActive($admin)
@@ -343,7 +343,11 @@ protected $guards = [
 ];
 ```
 
-The same rule can be written as [`scopeAdminAccess`](#access-rules-in-scopeadminaccess) of the `Warehouse` model itself. A [guard](/admin/model/guards) keeps it in a class of its own, with `isActive()` telling for whom it applies.
+The command creates an [access guard](/admin/model/guards#access-guards) and the security test which has to be written for it. The same rule can be written as [`scopeAdminAccess`](#access-rules-in-scopeadminaccess) of the `Warehouse` model itself, for a small administration.
+
+<Warning>
+  In a large system, or wherever the data of tenants must not mix, declare access rules only in access guards. A rule written on the model works the same, but it is not held to the same standard: nothing requires its test and nothing notices when it is deleted, apart from the fields marked to inherit it.
+</Warning>
 
 <Warning>
   This guard decides who sees which data in the whole administration. Removing it from `$guards` opens the records of every module inheriting it. Cover it by a test in the `security` group of the application.
@@ -373,7 +377,7 @@ Children of `$belongsToModel` inherit always, a relation field only when it is m
 
 - The record of a field marked with `inheritAccess` owns the row: a row with an empty field is hidden from restricted administrators.
 - A module inherits from every module it leads to, and its own rules apply too. All of them have to pass.
-- An application with more auth models (super administrators in `admins`, school administrators in `schools_admins`, instructors in `instructors`) decides in `isActive()` for which of them the guard applies.
+- An application with more auth models (super administrators in `admins`, school administrators in `schools_admins`, instructors in `instructors`) decides in `isActive()` for which of them the guard applies. `scopeAdminAccess()` itself always adds its condition, without an `if` around it.
 - A rule allowing nothing (the administrator has no school) hides every record inheriting it. Return `false` from `isActive()` when such an administrator should see everything.
 - Queries run while the access is decided (`isActive()`, the permissions and roles of the administrator) do not pass the access rules again.
 
@@ -413,6 +417,77 @@ protected $belongsToModel = [
 - A parent without access rules (`CoursesType`) is ignored. A record assigned to none of the parents which lead to it (a global stage of a course type) is hidden. A model with no such parent at all is not filtered.
 - A model which is its own parent, or a cycle of parents, is not followed again, and the path ends after 10 models.
 - A field with `inheritAccess` pointing straight to the tenant filters by one column of the module itself. Add one to a large table queried often, the parents are then only an additional check.
+
+### Protection against a removed rule
+{/* feature: model.accessIntegrity */}
+
+The whole administration may follow one rule, one line in `$guards`. CrudAdmin therefore refuses to run when the rules are not consistent, instead of opening the data:
+
+| Check | Refused |
+| --- | --- |
+| **A marked field needs a rule.** | A field with `inheritAccess` pointing to a module which has no access rules at all, its own or inherited. Removing the guard of the warehouses stops every module marked to follow them. A rule which is only inactive for the logged administrator counts as a rule. |
+| **Rules of guards live in access guards.** | `scopeAdminAccess()` in a guard which does not extend `AdminAccessGuard`. |
+| **Access guards are registered.** | An access guard in `app/Admin/Guards` which is in `$guards` of no model. |
+| **Access guards are tested.** | A registered access guard without its test in `tests/Feature/Access/{Guard}Test.php`, or with the test still holding the placeholder `admin:guard --access` generated. |
+| **Restricted administrators stay restricted.** | A request of an administrator whose auth model declares [`$restrictedBy`](#administrators-who-are-always-restricted) and whom the listed modules do not restrict. |
+
+The first two are checked whenever a query of the module is built. The others need to read the whole project:
+
+- **With `APP_DEBUG=true`** they run in every request of the administration, so a problem shows at once during development.
+- **Otherwise** their result is read from a file saved by `php artisan admin:access:check`, which [`php artisan optimize`](/admin/deployment#php-artisan-optimize) runs. A failed check is saved too: the administration refuses every request until the problems are fixed and the check passes. Without a saved result the first request checks and saves it.
+
+```bash
+php artisan admin:access:check   # checks, saves the result, exits with 1 on a problem
+php artisan admin:access:clear   # removes the saved result, run by optimize:clear
+```
+
+Run `php artisan admin:access:check` in the deployment and in CI before the release is switched, and stop on its failure.
+
+#### The access lock
+
+`php artisan admin:access:lock` writes `bootstrap/admin-access.json`: for every module the rules it has, the modules it inherits from and its `$restrictedBy`. Commit the file. `admin:access:check` then fails when the declared rules differ from the lock.
+
+```json bootstrap/admin-access.json
+{
+    "App\\Models\\Order": {
+        "inherits": ["App\\Models\\Warehouse through the warehouse_id field"]
+    },
+    "App\\Models\\Warehouse": {
+        "rules": ["App\\Admin\\Guards\\GuardAssignedWarehouses"]
+    }
+}
+```
+
+Every change of the access rules, a removed `inheritAccess` mark included, shows as a diff of the lock in the review and has to be confirmed by a new `admin:access:lock`. Without the file nothing is compared.
+
+#### Administrators who are always restricted
+{/* feature: model.restrictedBy */}
+
+An auth model can declare that its administrators never work without a restriction:
+
+```php app/Models/SchoolsAdmin.php
+// A school administrator never works without the restriction to a school
+protected $restrictedBy = [School::class];
+```
+
+Every request of such an administrator verifies that the access rules of `School` add a condition for them. When they do not, the request is refused with an exception: the guard has been removed, `isActive()` refuses the administrator by mistake, or the rule adds no condition. The marks of fields can not notice the last two.
+
+The check is structural: it tells whether the rules added a condition, not what the condition means. A rule adding a condition which hides nothing passes it, that is what the security test of the guard is for. For the same reason `scopeAdminAccess()` of an [access guard](/admin/model/guards#access-guards) always adds its condition and leaves the question for whom to `isActive()`.
+
+Use it on auth models whose every account is restricted (school administrators, instructors). An auth model mixing restricted and unrestricted accounts (a permission opens every warehouse) can not declare it.
+
+#### Recommended setup of a large system
+
+- Access rules only in access guards, never on the model.
+- `$restrictedBy` on every auth model whose accounts are always restricted.
+- The access lock committed, `admin:access:check` in CI and in the deployment.
+- The security test of every access guard proving both sides: a restricted administrator does not reach foreign records, in the module of the guard and in a module which only inherits the rule, and an administrator out of the guard reaches everything.
+
+| Setting of `config/admin.php` | Description |
+| --- | --- |
+| `access.verify` | `null` checks in every request with `app.debug` and reads the saved result otherwise; `'always'`, `'cached'` or `false` (switched off) |
+| `access.tests` | directory of the tests of access guards, `tests/Feature/Access` by default; `false` does not require them |
+| `access.lock` | file of the access lock, `bootstrap/admin-access.json` by default |
 
 ### Child modules and their parents
 {/* feature: model.standalone */}

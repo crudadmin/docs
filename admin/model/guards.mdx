@@ -26,27 +26,69 @@ protected $guards = [
 
 A `guards()` method can return the list instead of the property, a `setGuardsProperty($guards)` mutator or a model module can change it.
 
-## Restricting accessible records
+## Access guards
+{/* feature: model.accessIntegrity */}
 
-`scopeAdminAccess($query)` of a guard adds the conditions of the records the logged administrator may access, the same as [`scopeAdminAccess` of the model](/admin/model/permissions#access-rules-in-scopeadminaccess). It is applied to every way to the data of the model, and inherited by its child models. A guard keeps the rule in a class of its own and can be shared by more models.
+Rules deciding which records the logged administrator may access belong into an access guard, a guard extending `AdminAccessGuard`. Its `scopeAdminAccess($query)` adds the conditions, the same as [`scopeAdminAccess` of the model](/admin/model/permissions#access-rules-in-scopeadminaccess). It is applied to every way to the data of the model and inherited by its child models and by models with a relation field marked by [`inheritAccess`](/admin/model/fields/relations#inheriting-access-from-a-relation).
 
-```php app/Admin/Guards/GuardOrderWarehouses.php
-use Admin\Eloquent\AdminGuard;
+```bash
+php artisan admin:guard GuardAssignedWarehouses --access
+```
 
-class GuardOrderWarehouses extends AdminGuard
+```php app/Admin/Guards/GuardAssignedWarehouses.php
+use Admin\Eloquent\AdminAccessGuard;
+
+class GuardAssignedWarehouses extends AdminAccessGuard
 {
+    public function isActive($admin)
+    {
+        return $admin->hasAccess(Order::class, 'all_warehouses') === false;
+    }
+
     public function scopeAdminAccess($query)
     {
-        if ( admin()->hasAccess(Order::class, 'all_warehouses') === false ) {
-            $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id'));
-        }
+        $query->whereIn('warehouses.id', admin()->warehouses->pluck('id'));
     }
 }
 ```
 
-`php artisan admin:guard GuardOrderWarehouses --access` creates a guard with only `isActive()` and `scopeAdminAccess()`.
+`scopeAdminAccess()` of an access guard always adds a condition. For whom the guard applies is decided in `isActive()`, not by an `if` around the condition:
 
-A guard on the module administrators belong to (a warehouse, company or school) restricts the whole administration: every module leading to it inherits the rule, see [restricting administrators to a tenant](/admin/model/permissions#restricting-administrators-to-a-tenant).
+<CodeGroup>
+
+```php Correct
+public function isActive($admin)
+{
+    return $admin instanceof SchoolsAdmin || $admin instanceof Instructor;
+}
+
+public function scopeAdminAccess($query)
+{
+    $query->where('schools.id', admin()->school_id);
+}
+```
+
+```php Wrong
+public function scopeAdminAccess($query)
+{
+    // An instructor falls through and is restricted by nothing
+    if (admin() instanceof SchoolsAdmin) {
+        $query->where('schools.id', admin()->school_id);
+    }
+}
+```
+
+</CodeGroup>
+
+A rule which adds nothing for some administrator can not be told from a rule which has been removed. With the decision in `isActive()` the guard reads as two plain answers, for whom and what, and [`$restrictedBy`](/admin/model/permissions#administrators-who-are-always-restricted) refuses an administrator who should be restricted and is not.
+
+Access guards are held to a higher standard than other guards, the administration refuses to run otherwise:
+
+- `scopeAdminAccess()` in a plain `AdminGuard` is refused, the rule has to be in an access guard.
+- Every access guard in `app/Admin/Guards` has to be registered in `$guards` of a model.
+- Every registered access guard needs its security test, `tests/Feature/Access/{Guard}Test.php`. The command creates it with a placeholder and failing tests; write them and remove the placeholder.
+
+An access guard on the module administrators belong to (a warehouse, company or school) restricts the whole administration, see [restricting administrators to a tenant](/admin/model/permissions#restricting-administrators-to-a-tenant). How the rules are checked and when is described in [protection against a removed rule](/admin/model/permissions#protection-against-a-removed-rule).
 
 ## Switching a guard off for an administrator
 {/* feature: model.guards */}

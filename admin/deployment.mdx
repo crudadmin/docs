@@ -166,6 +166,8 @@ Raise the version in `src/Resources/deploy/deploy` of crudadmin and add a row he
 
 CrudAdmin 6 supports `php artisan optimize`; projects on older versions deployed without it. Without the caches every request loads all config files and route files and discovers the admin models again.
 
+`optimize` also runs `php artisan admin:access:check`, which checks the [access rules](/admin/model/permissions#protection-against-a-removed-rule) of the administration and saves the result. With inconsistent rules the administration refuses every request after the deploy. `optimize` itself does not stop on it, so an application with restricted administrators runs `php artisan admin:access:check` as a step of its own before the release is switched, and stops the deploy on its failure.
+
 A cached config has two rules, the whole list is in [Config cache](/admin/configuration#config-cache):
 
 - Config files contain no closures, `config:cache` fails on them.

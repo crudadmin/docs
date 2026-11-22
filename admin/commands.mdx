@@ -76,6 +76,9 @@ Outside production the administration throws on boot while an old key is still d
 | --- | --- |
 | `admin:cache` | Compiles the complete map of admin models, their tables, autoloaded modules, base fields and relations into `bootstrap/cache/crudadmin.php`. |
 | `admin:clear` | Removes the compiled file, models are discovered and built at runtime again. |
+| `admin:access:check` | Checks the [access rules](/admin/model/permissions#protection-against-a-removed-rule) (access guards registered and tested, `inheritAccess` fields, the access lock), saves the result for the following requests and exits with `1` on a problem. Run by `optimize`. |
+| `admin:access:clear` | Removes the saved result of the check. Run by `optimize:clear`. |
+| `admin:access:lock` | Writes the access lock `bootstrap/admin-access.json`, which `admin:access:check` compares with the declared rules. |
 
 Without the cache every request scans the model directories, constructs each model and builds its fields and relations. Packages register their models one by one while service providers boot, so this work is repeated several times per request. With the cache the whole models set is known from the very first moment and regular requests build nothing.
 
@@ -97,7 +100,7 @@ Subdirectories in the name become namespaces, e.g. `admin:button Orders/SendInvo
 | `admin:model Name` | [admin model](/admin/model/index#creating-an-admin-model) |
 | `admin:button Name` | [button](/admin/model/actions#creating-a-button) in `app/Admin/Buttons` |
 | `admin:rule Name` | [admin rule](/admin/model/rules-events#admin-rules) in `app/Admin/Rules` |
-| `admin:guard Name` | [guard](/admin/model/guards) in `app/Admin/Guards`; `--access` creates a guard deciding only which records administrators may access |
+| `admin:guard Name` | [guard](/admin/model/guards) in `app/Admin/Guards`; `--access` creates an [access guard](/admin/model/guards#access-guards) with its security test |
 | `admin:module Name` | [model module](/admin/model/rules-events#modules) in `app/Admin/Modules` |
 | `admin:layout Name` | [layout](/admin/model/layouts#creating-a-layout) in `app/Admin/Layouts` with a Vue component or Blade view |
 | `admin:component Name` | Vue component in `resources/views/admin/components/{fields,layouts,buttons,columns}/Name.vue` |
