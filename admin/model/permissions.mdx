@@ -232,6 +232,24 @@ public function filterRowsByColumns()
 - `schools` lists only the assigned school, child models of `School` are filtered by `school_id`.
 - Other modules are filtered by relation fields with the [`hasAccessFilter`](/admin/model/fields/relations#restricting-rows-by-the-administrator) parameter.
 - A `belongsToMany` column filters by all assigned ids.
+- Deeper models are filtered through their parents of `$belongsToModel`, see below.
+
+#### Grandchildren and deeper models
+
+A model without a filter of its own (it is not a child of `School` and has no `hasAccessFilter` field) is filtered through its parents of `$belongsToModel`. CrudAdmin follows the parents up until one of them is filtered, so a grandchild or a model five levels deep shows only the records under the parents the administrator sees.
+
+```php app/Models/CoursesStage.php
+// Stages of a school course (School → SchoolsCourse → CoursesStage) or global stages of a course type
+protected $belongsToModel = [
+    SchoolsCourse::class,
+    CoursesType::class,
+];
+```
+
+- A school administrator sees the stages of the courses of their school. Stages of other schools are not returned, also not when another school course is opened as the parent.
+- A parent which does not lead to the filtered table (`CoursesType`) is ignored. A record assigned to none of the parents which lead to it (a global stage of a course type) is hidden. A model with no such parent at all is not filtered.
+- A model which is its own parent, or a cycle of parents, is not followed again, and the path ends after 10 models.
+- A filter of the model itself (`hasAccessFilter`, a child of `School`) is used instead of the parents, it is exact and faster. Add one to a large table queried often.
 
 <Warning>
   An administrator without an assigned value sees no related records.

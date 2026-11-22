@@ -771,3 +771,9 @@ The models set is keyed by class name and ordered by the administration, not by 
 - `admin:install` runs `migrate` before `admin:migrate`: a fresh Laravel 11+ project stores the cache and sessions in the database (`cache` table) and failed. The Laravel users migration is removed only for an administrator model stored in `users` (`2014_10_12_000000_create_users_table.php`); `0001_01_01_000000_create_users_table.php` (also `password_reset_tokens` and `sessions`) stays.
 - `admin:migrate` lists a table as updated only when something is reported for it (added, unknown or dropped column...), `-v` lists every table. Scripts parsing "Updated table:" lines need `-v`.
 - `Localization::getJson()` returns `'{}'` without gettext (`admin.gettext.enabled` not `true`) or for an unknown locale; it failed on a missing language model before.
+
+## Row filters of deeper models
+
+- `filterRowsByColumns()` filters also models deeper than the children of the filtered table: a model without a filter of its own (no parent of `$belongsToModel` being the filtered table, no `hasAccessFilter` field) is filtered through its parents, up to the first filtered one. In CrudAdmin 5 such grandchildren were not filtered at all, an administrator of one school read the records of every school in them.
+- A record of such a model assigned to none of its parents leading to the filtered table is hidden from the restricted administrator, records which were global before disappear. Assign them to a parent, or give the model a filter of its own when they have to stay visible.
+- Parents which do not lead to the filtered table are ignored and models without such parents stay unfiltered. See [grandchildren and deeper models](/admin/model/permissions#grandchildren-and-deeper-models).
