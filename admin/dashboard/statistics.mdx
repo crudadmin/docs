@@ -525,6 +525,73 @@ class RevenueByCustomer extends StatisticsView
 
 A subselect in `rows()` keeps the columns of the model table unambiguous. A join works too, qualify the columns then.
 
+#### Columns of own components
+
+A dataset with `component` is a column rendered by a global Vue component of the project (registered in `window.crudadmin.components`, see [Vue app](/admin/frontend/vue#registering-components)): a button opening a modal, a link to the record, a badge or an own look of the value. When the rows are records of a model, `rows()` selects their key as `row_id` and groups by it, every column selected by `rows()` reaches the component.
+
+```php app/Admin/Statistics/SubjectsIncome.php
+public function rows($query)
+{
+    return $query
+        ->selectRaw('invoices.subject_id AS `row_id`')
+        ->selectRaw('(SELECT invoices_settings.name FROM invoices_settings WHERE invoices_settings.id = invoices.subject_id) AS `row`')
+        ->groupBy('invoices.subject_id');
+}
+
+public function datasets()
+{
+    return [
+        [
+            'name' => _('Vystavené'),
+            'query' => fn ($query) => $query->selectRaw('SUM(invoices.price) AS `value`'),
+        ],
+        [
+            'name' => '',
+            'component' => 'SubjectIncomeActions',
+        ],
+    ];
+}
+```
+
+- A dataset without `query` runs no query, the component renders the row. With `query` its `value` goes to the component, which shows it instead of the number.
+- The column is where the dataset is listed, a table may have more of them. `class` of the dataset replaces the right alignment of the column (`text-end`).
+- The column has no total, the **Others** row has no component. Rows of the same label stay apart when their `row_id` differs.
+- A dataset with `component` is left out of a chart.
+
+The component gets these props:
+
+| prop | content |
+| --- | --- |
+| `value` | the value of the dataset in the row, `null` without `query` |
+| `row` | `id` (the `row_id`), `name`, `values` (the value of every dataset, in the order of the columns) and `items` (the record of every dataset with all columns selected by `rows()`, `null` where the dataset has none) |
+| `dataset` | the dataset of the column |
+| `statistics` | the whole response of the statistic |
+
+```vue resources/js/components/SubjectIncomeActions.vue
+<template>
+    <button type="button" class="btn btn-sm btn-light-primary" @click="open">
+        <i class="fa fa-chart-simple"></i>
+    </button>
+</template>
+
+<script setup>
+import SubjectStats from './SubjectStats.vue';
+
+const props = defineProps(['value', 'row', 'dataset', 'statistics']);
+
+// A button of the model run from outside its table, the response does not reload the rows of the model
+const open = async () => {
+    const response = await useAxios().$post(window.crudadmin.admin.useApiUrl('models', 'invoices_settings', 'buttons', 'SubjectStatsButton'), {
+        _button: { id: [props.row.id], withoutRows: true },
+    });
+
+    Modal.open(SubjectStats, { data: response.data.component.data }, { title: response.title, class: '--lg' });
+};
+</script>
+```
+
+Data the component loads goes through routes of the administration or of the project, they decide the access. A [button](/admin/model/actions) of the model applies the access rules of the model to the pressed record; `withoutRows` skips the reload of the rows of its table, which is not on the page.
+
 ### Own type
 
 The types of the administration are Vue components in `Statistics/Types` of `crudadmin/resources`, registered in `Types/index.js` under the value of `$type`. A type gets the whole response in its `statistics` prop and lists in `controls` the header controls it needs besides the shared ones, e.g. `ranges`. `flush` removes the padding of the box body, as the table type does. Add a new type to the package, a project can not register its own yet.
