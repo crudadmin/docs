@@ -26,6 +26,24 @@ protected $guards = [
 
 A `guards()` method can return the list instead of the property, a `setGuardsProperty($guards)` mutator or a model module can change it.
 
+## Restricting accessible records
+
+`scopeAdminAccess($query)` of a guard adds the conditions of the records the logged administrator may access, the same as [`scopeAdminAccess` of the model](/admin/model/permissions#access-rules-in-scopeadminaccess). It is applied to every way to the data of the model, and inherited by its child models. A guard keeps the rule in a class of its own and can be shared by more models.
+
+```php app/Admin/Guards/GuardOrderWarehouses.php
+use Admin\Eloquent\AdminGuard;
+
+class GuardOrderWarehouses extends AdminGuard
+{
+    public function scopeAdminAccess($query)
+    {
+        if ( admin()->hasAccess(Order::class, 'all_warehouses') === false ) {
+            $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id'));
+        }
+    }
+}
+```
+
 ## Refusing to delete a record
 
 `isDeletable($row)` answers the same way as [`isDeletable()` of the model](/admin/model/permissions#deleting-records): `true` or nothing allows deleting, `false` refuses it, a message or a list of messages refuses it and tells why. The delete button of the record is [disabled](/admin/model/actions#disabled-button) with the messages of all guards, and the server refuses to delete it, also through the REST API.

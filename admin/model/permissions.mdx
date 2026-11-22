@@ -196,28 +196,88 @@ Groups store only keys returned by the module, keys removed later are ignored. A
 
 ## Data access
 
-Permissions of user groups decide which modules an administrator opens and what they may do there. Which **records** of a module they see is decided separately. CrudAdmin offers these ways, from the broadest to the most specific:
+Permissions of user groups decide which modules an administrator opens and what they may do there. Which **records** of a module they may access is decided separately, by access rules. Declare them in one of these ways:
 
 | Way | Defined on | Restricts | Use when |
 | --- | --- | --- | --- |
-| [Own account only](#own-account-only) | auth model, `view_others` permission | the administrators module to the logged account | administrators must not see each other |
-| [Assignment columns](#restricting-records-by-assignment) | auth model, `filterRowsByColumns()` | every module related to the assigned company, branch or school | administrators belong to a tenant (school, company, warehouse) |
+| [`scopeAdminAccess`](#access-rules-in-scopeadminaccess) | the module or its [guard](/admin/model/guards) | the module and every child module under it | **the recommended way** for any rule: warehouses, statuses, owners |
+| [Assignment columns](#restricting-records-by-assignment) | auth model, `filterRowsByColumns()` | every module related to the assigned company, branch or school | administrators belong to a tenant and every module follows it |
 | [`hasAccessFilter`](/admin/model/fields/relations#restricting-rows-by-the-administrator) | a relation field of the module | the module by that field | a module is related to the tenant by a field, not by `$belongsToModel` |
-| [Parents of `$belongsToModel`](#grandchildren-and-deeper-models) | nothing, automatic | grandchildren and deeper models | always, through the assignment columns |
-| [`scopeAdminRows`](#manual-filters-in-scopeadminrows) | the module | the module by any query | rules which do not fit the assignment columns |
+| [Own account only](#own-account-only) | auth model, `view_others` permission | the administrators module to the logged account | administrators must not see each other |
 | [Reserved records](#reserved-records), [guards](/admin/model/guards), [`isDeletable()`](#checking-deletion-in-code) | the module | deleting single records | records must stay, but stay visible |
 
-Restricted records are filtered on the server. A crafted request can not reach them, hiding a column or a button in the interface does not restrict anything.
+All of them are one global scope of the model (`adminPermissions`) in every request of the administration and of the REST API. They are applied on the server to [every way to the data](#where-the-data-is-accessed), a crafted request can not reach a restricted record. Hiding a column, a button or a menu item in the interface restricts nothing.
 
-### Own account only
-{/* feature: model.canViewAllRowsAccordingToLoggedUser() */}
+<Warning>
+  Do not put access rules into `scopeAdminRows`. It shapes the rows of the table (joins, sums, order) of its own module only: child modules do not inherit it and several ways to the data do not run it. A condition reading `admin()` belongs into `scopeAdminAccess`. `php artisan admin:upgrade:access` lists the `scopeAdminRows` methods to review.
+</Warning>
 
-In the administrators module, users without the **View other users** (`view_others`) permission see and edit only their own account, and the module opens as a single form. Override `canViewAllRowsAccordingToLoggedUser()` on the auth model to add your own rules.
+### Access rules in scopeAdminAccess
+{/* feature: model.scopeAdminAccess() */}
+
+`scopeAdminAccess($query)` adds the conditions of the records the logged administrator may access. Write it on the model, or in a [guard](/admin/model/guards) when the rule is shared by more models or deserves a class of its own (`php artisan admin:guard` generates the method). The methods of the model, of all its guards and of its [modules](/admin/model/rules-events#modules) are applied together.
+
+<CodeGroup>
+
+```php app/Models/Order.php
+public function scopeAdminAccess($query)
+{
+    // Operators reach only orders of their warehouses
+    if ( admin()->hasAccess(self::class, 'all_warehouses') === false ) {
+        $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id'));
+    }
+}
+```
+
+```php app/Admin/Guards/GuardOrderWarehouses.php
+use Admin\Eloquent\AdminGuard;
+
+class GuardOrderWarehouses extends AdminGuard
+{
+    public function scopeAdminAccess($query)
+    {
+        if ( admin()->hasAccess(Order::class, 'all_warehouses') === false ) {
+            $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id'));
+        }
+    }
+}
+```
+
+</CodeGroup>
+
+- Add conditions only (`where`, `whereIn`, `whereHas`). Selects, joins and sums of the table belong into [`scopeAdminRows`](/admin/model/listing#filtering-rows-in-the-administration); the rule also runs inside subqueries of child modules, where they would be wasted or break.
+- Qualify the columns with the table (`orders.warehouse_id`).
+- Without a logged administrator (console, queue, frontend) the rules are not applied.
+
+#### Child modules inherit the rules
+{/* feature: model.inheritAdminAccess */}
+
+A child module of `$belongsToModel` is restricted by the rules of its parents, recursively: an item of an order, a block of the item and a note of the block are accessible only under an order the administrator may access. No code is needed in the children. Rules of the child itself are applied together with the inherited ones.
+
+- Only the rules are inherited (`order_id in (select id from orders where …)`), never `scopeAdminRows` of the parent.
+- When the rules of a parent do not restrict the logged administrator, nothing is added for that parent.
+- A record assigned to none of its restricted parents (an empty parent column) is hidden from a restricted administrator.
+- `protected $inheritAdminAccess = false;` leaves a child module with its own rules only.
+
+#### Reading without the rules
+
+A query which has to read records the administrator does not access, a total over all warehouses for example, opts out explicitly:
 
 ```php
-public function canViewAllRowsAccordingToLoggedUser()
+Order::withoutAdminAccess()->sum('price');
+```
+
+`findAdminRow($id)` does the opposite outside of the usual requests: it finds a record only when the administrator may access it and it is in `scopeAdminRows` of the module.
+
+### Own account only
+{/* feature: model.canAccessOtherAccounts() */}
+
+In the administrators module, users without the **View other users** (`view_others`) permission reach only their own account: other accounts are not listed, opened or edited, and the module opens as a single form. Override `canAccessOtherAccounts()` on the auth model to add your own rules. Other models are never restricted by it.
+
+```php app/Models/Admin.php
+public function canAccessOtherAccounts()
 {
-    if ( parent::canViewAllRowsAccordingToLoggedUser() ) {
+    if ( parent::canAccessOtherAccounts() ) {
         return true;
     }
 
@@ -295,7 +355,7 @@ protected $belongsToModel = [
 ];
 ```
 
-- A school administrator sees the stages of the courses of their school. Stages of other schools are not returned, a course of another school passed as the parent is [refused](#records-of-a-child-module-under-a-parent).
+- A school administrator sees the stages of the courses of their school. Stages of other schools are not returned, a course of another school passed as the parent is [refused](#child-modules-and-their-parents).
 - A parent which does not lead to the filtered table (`CoursesType`) is ignored. A record assigned to none of the parents which lead to it (a global stage of a course type) is hidden. A model with no such parent at all is not filtered.
 - A model which is its own parent, or a cycle of parents, is not followed again, and the path ends after 10 models.
 - A filter of the model itself (`hasAccessFilter`, a child of `School`) is used instead of the parents, it is exact and faster. Add one to a large table queried often.
@@ -304,54 +364,65 @@ protected $belongsToModel = [
   An administrator without an assigned value sees no related records.
 </Warning>
 
-### Manual filters in scopeAdminRows
+### Child modules and their parents
+{/* feature: model.standalone */}
 
-When the access does not follow an assignment column (warehouses picked by a permission, records of a status), filter the module in [`scopeAdminRows`](/admin/model/listing#filtering-rows-in-the-administration). It applies to the same requests: the table, opening and updating a record, buttons and exports.
+A child module is opened in the form of its parent record and lists its records under it. Four checks guard it:
 
-`scopeAdminRows` belongs to its own module only, children of the module do not inherit it. Every child with a page of its own, and every child which can be listed under another parent, has to filter itself, usually through its parent:
+- **The parent is checked.** The parent record passed with the request has to be one the administrator may access and sees in the parent module. Another parent, or one which does not exist, is refused with 404: in the table, in the [export](/admin/model/listing#exports) and in `RowReader`.
+- **Records are written only under an accessible parent.** Creating a record under, or moving it to, a parent the administrator may not access is refused with 404.
+- **A record the administrator would not access is not created.** Creating an order of a warehouse which is not assigned to the administrator, or a child record of no parent, is refused and nothing is saved.
+- **A child module has no page of its own.** `/admin#/page/orders_items` shows no table and the server refuses the records and the export requested without a parent. Records opened, saved or pressed by their id are not affected, they are guarded by the access rules.
 
-```php app/Models/Order.php
-public function scopeAdminRows($query)
-{
-    if ( admin()->hasAccess(self::class, 'all_warehouses') === false ) {
-        $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id'));
-    }
-}
-```
+A child module is listed without a parent when it is a model of the menu (`$inMenu = true`), or when you allow it, e.g. for an own component listing it with `ModelRowsBuilder` or for the table of a relation field:
 
 ```php app/Models/OrdersItem.php
-public function scopeAdminRows($query)
-{
-    // Items of orders of the warehouses of the administrator, Order::scopeAdminRows() does not reach them
-    if ( admin()->hasAccess(Order::class, 'all_warehouses') === false ) {
-        $query->whereHas('order', fn ($query) => $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id')));
-    }
-}
+protected $standalone = true;
 ```
 
-Prefer the assignment columns when the access follows a tenant: they reach every related module and grandchild without code in each of them.
+Records of a module with [`$withoutParent`](/admin/model/tree#children-created-before-the-parent) wait without a parent until the new parent is saved. They stay accessible to every administrator of the module, also to a restricted one, otherwise the record just added could not be opened or edited. Saving the parent attaches only such waiting records, a record which already belongs to another parent is never moved.
 
-### Records of a child module under a parent
+<Warning>
+  The missing page is an additional check, not an access rule. A module allowed by `$standalone` or `$inMenu` lists every record its access rules allow, so the rules of the module or of its parents have to be in place first.
+</Warning>
 
-A child module opened in the form of a record lists its records under that record. The parent is checked first, as the administrator sees it in the parent module: through its `scopeAdminRows`, the scopes of its modules and the assignment columns. A parent out of them, or a parent which does not exist, is refused with 404, so a crafted request can not list the child records of an order of another warehouse. The same check guards the [table export](/admin/model/listing#exports) of a child module and `RowReader`.
+### Where the data is accessed
 
-The check protects the child records only under a parent. The page of the child module itself (`/admin#/page/orders_items`) lists every record the child module allows, so a child module which belongs to a tenant still needs a filter of its own, as `OrdersItem` above.
+Every way to the records of a module in the administration, and what guards it. A new way added by a package or a project has to go through the same rules: resolve records with the model of the request (`getModel()` of the controllers), `RowReader`, `RowWriter` or `findAdminRow()`, never with `withoutGlobalScopes()`.
 
-<Info>
-  The scopes of the parent are applied to the check only. Other queries of the parent model in the same request (a relation loaded by a button or a column) do not get the joins, sums and conditions of its `scopeAdminRows`.
-</Info>
+| Way to the data | Guarded by |
+| --- | --- |
+| Table of a module, record count | access rules, `scopeAdminRows` |
+| Child table in the form of a record | access rules of the child and its parents, the parent is checked |
+| Page of a child module without a parent | refused, see [child modules](#child-modules-and-their-parents) |
+| Opening a record | access rules, `scopeAdminRows` |
+| Creating a record | the parent is checked, the new record has to be accessible |
+| Updating a record | access rules, the parent is checked |
+| Values of relation fields (`belongsTo`, `belongsToMany`) | a new value has to be an accessible record of the related module |
+| Children attached to a new parent (`$withoutParent`) | only accessible records waiting without a parent |
+| Buttons, deleting | access rules, `scopeAdminRows` for the pressed records |
+| Reordering by drag and drop | access rules, `scopeAdminRows` for every moved record and the record it is moved under |
+| Exports | access rules, `scopeAdminRows`, the parent is checked |
+| Options of relation fields, asynchronous search | access rules of the related module |
+| History of a record, snapshots | the record has to be accessible |
+| History module (the log of all modules) | only the log of accessible records of restricted modules |
+| Private files, admin downloads | the file has to belong to an accessible record |
+| Statistics of the dashboard | access rules of the model of the statistic |
+| REST API (`crudadmin/api`) | the same `RowReader` and `RowWriter` as the administration |
+
+Own queries of a project during an administration request (a button, a column component, a controller of an own page) are filtered by the access rules too, because the rules are a global scope of the model. Queries outside the administration are not: the frontend, the API of the application, console and queue need their own conditions.
 
 ### Checking a new module
 
 Before a module goes to production in an application with restricted administrators:
 
-1. Find the path of the module to the tenant: `$belongsToModel`, a field with `hasAccessFilter`, or its parents. A module without any path is visible to every administrator.
-2. A module which belongs to a tenant but has no path to it gets a `hasAccessFilter` field, or a filter in `scopeAdminRows`.
-3. Log in as an administrator of one tenant and open the module on its own page (`/admin#/page/<table>`). Only records of the tenant are listed.
-4. Request the child modules with a record of another tenant as the parent. The request is refused with 404.
+1. Decide who may access its records. A module on its own gets `scopeAdminAccess`; a child module is covered by its parents, check that the top parent has rules.
+2. Never add the rule to `scopeAdminRows`.
+3. Log in as a restricted administrator and open the module. Only accessible records are listed.
+4. Request the child modules with a record of another tenant as the parent, and the page of the child module without a parent. Both are refused with 404.
 5. Cover the rule by a test in the `security` group of the application, a later change of the relations then can not open it unnoticed.
 
 ### Private files
 {/* feature: model.hasFileAccess() */}
 
-Files of a field with the `private` parameter, or of all fields when `$privateUploads = true`, are served in the administration only to logged administrators with the `read` permission of the module. See [private files](/admin/model/uploads#private-files).
+Files of a field with the `private` parameter, or of all fields when `$privateUploads = true`, are served in the administration only to logged administrators with the `read` permission of the module, and only when the file belongs to a record the administrator [may access](#access-rules-in-scopeadminaccess). See [private files](/admin/model/uploads#private-files).

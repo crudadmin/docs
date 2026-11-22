@@ -83,17 +83,21 @@ $client->clientsAddress; // single ClientsAddress model or null
 ## Filtering rows in the administration
 {/* feature: model.scopeAdminRows() */}
 
-`scopeAdminRows` is a query scope applied to every administration request of the module: the table, the record count, opening a record, updating it, buttons and exports. Queries in the rest of the application are not affected.
+`scopeAdminRows` shapes the rows of the module in the administration: it joins tables, adds counts and sums for the columns, and may narrow the listed records by a rule which is not about access. It is applied to the table, the record count, opening and updating a record, buttons and exports of the module. Queries in the rest of the application are not affected.
 
 ```php app/Models/Order.php
 public function scopeAdminRows($query)
 {
-    // Operators see only orders of their warehouses
-    if ( admin()->hasAccess(self::class, 'all_warehouses') === false ) {
-        $query->whereIn('orders.warehouse_id', admin()->warehouses->pluck('id'));
-    }
+    $query
+        ->where('orders.type', 'order')
+        ->withCount('items')
+        ->withSum('items as quantity_total', 'quantity');
 }
 ```
+
+<Warning>
+  Rules deciding which records an administrator **may access** (warehouses, tenants, owners) do not belong here. `scopeAdminRows` filters only its own module, child modules do not inherit it. Declare them in [`scopeAdminAccess`](/admin/model/permissions#access-rules-in-scopeadminaccess), which guards every way to the data. Access conditions in `scopeAdminRows` of older projects keep working, `php artisan admin:upgrade:access` lists them for review.
+</Warning>
 
 <Info>
   A record outside the scope can not be opened or updated, the response is 404. When an update moves the record out of the scope, the response still contains the updated record, it disappears on the next table refresh.
@@ -101,9 +105,9 @@ public function scopeAdminRows($query)
 
 A [model module](/admin/model/rules-events#modules) can define `scopeAdminRows($query)` too, both scopes are applied.
 
-Child modules of a record are listed only under a parent which is in the scope: the records of an order out of it are refused with 404, also in exports. The children themselves are not filtered by the scope of their parent, see [records of a child module under a parent](/admin/model/permissions#records-of-a-child-module-under-a-parent).
+Child modules of a record are listed only under a parent which is in the scope and which the administrator may access, see [child modules and their parents](/admin/model/permissions#child-modules-and-their-parents).
 
-`findAdminRow($id)` finds a record the way the table of the module would, through `scopeAdminRows` of the model and its modules and the [data access](/admin/model/permissions#data-access) filters. The scopes are applied to that query only. It returns `null` for a record the administrator does not see:
+`findAdminRow($id)` finds a record the way the table of the module would, through `scopeAdminRows` of the model and its modules and the [access rules](/admin/model/permissions#data-access). The scopes are applied to that query only. It returns `null` for a record the administrator does not see:
 
 ```php
 if ( ! $order = (new Order)->findAdminRow($id) ) {

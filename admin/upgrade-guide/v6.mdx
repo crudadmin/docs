@@ -7,7 +7,7 @@ icon: "arrow-right-left"
 
 ## Upgrade commands
 
-- The `admin:upgrade` command and its steps (`admin:upgrade:config`, `:settings`, `:fields`, `:icons`, `:navigation`, `:dates`) rewrite source files. The last step, `admin:upgrade:cache`, only reports closures in config files and `env()` outside them, which have to be changed by hand; it fails while any is left. Run them in a local working tree and commit the result; in the `production` environment they refuse to run unless `--force` is passed. `admin:upgrade --force` forwards the option to every step.
+- The `admin:upgrade` command and its steps (`admin:upgrade:config`, `:settings`, `:fields`, `:icons`, `:navigation`, `:dates`, `:methods`) rewrite source files. The step `admin:upgrade:cache` only reports closures in config files and `env()` outside them, which have to be changed by hand; it fails while any is left. The last step, `admin:upgrade:access`, lists `scopeAdminRows()` methods reading the logged administrator for a review, see [access rules](#access-rules-moved-to-scopeadminaccess); it never fails. Run them in a local working tree and commit the result; in the `production` environment they refuse to run unless `--force` is passed. `admin:upgrade --force` forwards the option to every step.
 
 ## Modals and toasts moved to @crudadmin/helpers
 
@@ -783,3 +783,21 @@ The models set is keyed by class name and ordered by the administration, not by 
 - A child table (`parentTable` and `parentId` of the rows request, the table export and `RowReader::query()`) is listed only under a parent the administrator sees in the parent module, through its `scopeAdminRows` and the row filters. Another parent, or a parent which does not exist, is refused with 404. In CrudAdmin 5 the parent was loaded without any scope and the child rows of any record could be listed by a crafted request.
 - Reading the parent no longer registers `scopeAdminRows` of the parent model as a global scope for the rest of the request. A relation to the parent loaded later in the request (`$item->order` in a button, a column or an accessor) is a plain query now: it misses the selects and sums of the parent scope, and it is not filtered by its conditions. Code relying on them loads them on its own, e.g. through `queryScope()` of the button or `findAdminRow()`.
 - The parent row given to `options($parentRow)` and to `Group::tab()->where()` closures is always a record the administrator sees.
+
+## Access rules moved to scopeAdminAccess
+
+- `canViewAllRowsAccordingToLoggedUser()` is renamed to `canAccessOtherAccounts()`. An override under the old name keeps working with a deprecation notice; `php artisan admin:upgrade:methods` renames the declarations and their calls (`parent::` included) in `app/`.
+- Rules deciding which records an administrator may access are declared in the new `scopeAdminAccess($query)` of the model or of a guard. They are applied to every query of the model in the administration and the REST API, and inherited by child models of `$belongsToModel`. See [data access](/admin/model/permissions#data-access).
+- `scopeAdminRows()` keeps working as before, but it is meant for the shape of the table only (joins, sums, order). A condition reading `admin()` there still filters its own model, its child models are not filtered by it. `php artisan admin:upgrade:access` lists such methods; move the access conditions into `scopeAdminAccess()` by hand and keep the rest.
+- A record is created only when the administrator may access it afterwards. A restricted administrator creating a record out of the own rules (another tenant, a child of no parent) gets an error and nothing is saved. Records of a `$withoutParent` model waiting for their parent are the exception.
+- Saving a new parent attaches only records waiting without a parent which the administrator may access. A record of another parent sent in `_save_children` is ignored.
+- A relation field (`belongsTo`, `belongsToMany`) accepts only records of the related model the administrator may access, another id is refused by the validation. Values the record already has are kept.
+- The history module lists only the log of records the administrator may access. Administrators without access rules see the whole log as before.
+- Once a model has `scopeAdminAccess()`, its child models are filtered too. Records of a child assigned to no restricted parent are hidden from restricted administrators; `protected $inheritAdminAccess = false;` turns the inheritance off for a child model.
+- More ways to the data check the access now: a record can not be created under or moved to a parent the administrator may not access (404), rows out of access can not be reordered (404), the history of a record and its snapshots need an accessible record (404), a private file and an admin download need an accessible record owning the file.
+- `hasFileAccess($fieldKey)` got a second argument, the file name. An override of the method has to accept it.
+
+## Child modules have no page of their own
+
+- The rows and the table export of a child model (`$belongsToModel`) requested without a parent row are refused with 404, and `/admin#/page/<child table>` shows no table. In CrudAdmin 5 any child model could be listed by changing the url.
+- A child model which is listed without a parent on purpose (an own component with `ModelRowsBuilder`, the table of a relation field) sets `protected $standalone = true;`. Models with `$inMenu = true`, models without a parent and models which are their own parent are not affected.
