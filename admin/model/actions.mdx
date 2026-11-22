@@ -132,6 +132,32 @@ class ChangeOrderStatusButton extends Button
 
 In `__construct` you can change the button for the record passed to it. `$active = false` hides the button for that record, and the server refuses to run it for the record.
 
+### Data for the button state
+
+`__construct` runs for every record on the page of the table. A relation or a query read there (`$row->order`, `$row->blocks()->sum(...)`) runs once per record, so a page of 500 records runs 500 queries. Load what the button needs for all records at once in the static `queryScope($query)`. It is applied to the rows of the table and to the records of a pressed button:
+
+```php app/Admin/Buttons/ReallocateItemButton.php
+class ReallocateItemButton extends Button
+{
+    public static function queryScope($query)
+    {
+        $query
+            ->with('order')
+            ->withSum('blocks as quantity_blocked', 'quantity');
+    }
+
+    public function __construct($row)
+    {
+        $this->active = $row->order?->status == 'picking'
+            && $row->quantity > $row->quantity_blocked;
+    }
+}
+```
+
+<Warning>
+In a table of child records (for example order items under an order), the request applies `scopeAdminRows()` of the parent model to every query of that model until the request ends, also to a relation loaded by a button. When the parent scope filters records or adds counts, sums or eager loads, load the parent without it: `->with(['order' => fn ($query) => $query->withoutGlobalScope('adminRows')])`.
+</Warning>
+
 ### Disabled button
 
 A disabled button stays in the table, but it can not be pressed. Set `$disabled` in `__construct` to `true`, or to a message (a list of messages) telling why:
