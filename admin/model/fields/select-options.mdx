@@ -165,6 +165,32 @@ public function options()
 
 The template is applied in the form select and in the table.
 
+## Option icons
+
+An option given as an array shows its `icon` before the label in the form select, in the opened list and in the selected value. A bare Font Awesome name gets the solid style, a value with its own style (`far fa-file`) is kept.
+
+```php
+public function fields()
+{
+    return [
+        'type' => 'name:Document type|type:select|option::name|required',
+    ];
+}
+
+public function options()
+{
+    return [
+        'type' => [
+            'invoice' => ['name' => 'Invoice', 'icon' => 'fa-file-invoice'],
+            'delivery_note' => ['name' => 'Delivery note', 'icon' => 'fa-truck'],
+            'other' => ['name' => 'Other document'],
+        ],
+    ];
+}
+```
+
+Options without the `icon` key are shown without an icon. Tags of a multiple select and the table show only the labels.
+
 ## Enum column
 {/* feature: field.enum */}
 
