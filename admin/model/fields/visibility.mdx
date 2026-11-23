@@ -14,7 +14,7 @@ Fields can be hidden from the listing table, hidden or removed from the form, ma
 | `invisible` | hidden | not rendered | no |
 | `inaccessible` | removed from the column chooser | not rendered | no |
 | `disabled` | visible | disabled input | no |
-| `readonly` | visible | readonly input | on create only |
+| `readonly` | visible | readonly input | yes |
 
 ## Listing columns
 {/* feature: field.hidden, field.inaccessibleColumn */}
@@ -97,15 +97,24 @@ Fields can be hidden from the listing table, hidden or removed from the form, ma
 {/* feature: field.readonly, field.disabled */}
 
 <ResponseField name="readonly">
-  Renders a readonly input. When a record is created the value is submitted, so a default value is saved. When a record is updated, a posted value is ignored.
+  The administrator can not change the value in the form, but the value is still submitted and saved, on create and on update. A default value is saved this way, and a value written into the field by the form itself, e.g. by [`fillBy`](/admin/model/fields/relations) of another field or by your own component, is saved too.
+  Every field type respects it: text inputs and selects are readonly, a checkbox or radio can not be switched and keeps sending its value, a file can not be chosen or removed, the editor, color picker, time picker and file manager do not open for editing.
 
   ```php
   'supplier_code' => 'name:Supplier code|readonly',
   ```
+
+  `readonly` protects the value only in the form: a crafted request can still change it. Use `disabled` for a value which must not be changed in the administration at all, e.g. one written only by your code.
 </ResponseField>
 
 <ResponseField name="disabled">
-  Renders a disabled input. The posted value is ignored, `required` is skipped and changes are not written into the history.
+  Renders a disabled input. The posted value is ignored on create and on update, also a file uploaded into a file field, `required` is skipped and changes are not written into the history.
+  Use it for values managed by your code, add [`allowInput`](#removing-fields-from-the-form) to accept a value of your own component.
+
+  ```php
+  'sent_at' => 'name:Sent at|type:datetime|disabled',
+  'sent_file' => 'name:Sent file|type:file|private|disabled',
+  ```
 </ResponseField>
 
 ## Conditional parameters

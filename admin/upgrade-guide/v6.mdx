@@ -405,6 +405,12 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 - Behavior is unchanged: `allowInput` accepts submitted values for `removeFromForm`, `invisible` and `disabled` fields on create and update. Validation still applies.
 - Without the replacement, these values are ignored; the obsolete parameter may also cause validation errors.
 
+## Files of disabled and removed fields
+
+- A file uploaded into a `disabled`, `removeFromForm` or `invisible` file field is no longer stored, the same as values of those fields. Its stored file is neither replaced nor removed by a request.
+- A component uploading into such a field adds `allowInput` to it.
+- `readonly` is a hint of the form only, its value is saved on create and on update. Use `disabled` for values which must not be changed in the administration.
+
 ## Field parameters in camelCase
 
 - Parameters of CrudAdmin are written in camelCase, validation rules keep snake_case like in Laravel (`required_if`, `date_format`, `unique_json`, `date_format_multiple`). The old names below are no longer supported:

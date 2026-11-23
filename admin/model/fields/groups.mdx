@@ -415,6 +415,59 @@ public function mutateFields($fields, $row = null)
 
 Admin model modules can implement the same `mutateFields($fields, $row)` method.
 
+### Fields shared by several models
+
+Fields used by several models, e.g. company details of customers, suppliers and own companies, are best shared by one trait or parent method returning the same groups for every model. Give each group an `id()`, and make the differences of a single model in its `mutateFields()`. The shared method then stays free of parameters and conditions for particular models.
+
+```php app/Utilities/Concerns/HasBillingFields.php
+use Admin\Fields\Group;
+
+trait HasBillingFields
+{
+    protected function getBillingFields(): array
+    {
+        return [
+            'Company details' => Group::fields([
+                'company_name' => 'name:Company name|required|max:90',
+                'company_id' => 'name:Company ID|max:20',
+                'company_tax_id' => 'name:Tax ID|max:20',
+            ])->id('company_fields'),
+            'Payment terms' => Group::fields([
+                'due_days' => 'name:Due days|type:integer|min:0',
+            ])->id('payment_terms'),
+        ];
+    }
+}
+```
+
+```php app/Models/Company.php
+class Company extends AdminModel
+{
+    use HasBillingFields;
+
+    public function fields()
+    {
+        return [
+            ...$this->getBillingFields(),
+        ];
+    }
+
+    // Only own companies have the commercial register entry, and they have no payment terms
+    public function mutateFields($fields, $row = null)
+    {
+        $fields->pushGroup('company_fields', [
+            'registration' => 'name:Commercial register entry|max:255',
+        ]);
+
+        $fields->remove('payment_terms');
+    }
+}
+```
+
+<Tip>
+  Avoid a parameter of the shared method (`getBillingFields($withPaymentTerms)`), filtering its result by group names, or a field added to the shared method for one model only. Every model keeps the same columns from the shared method, and the exceptions stay in the model they belong to.
+</Tip>
+
 ### Changing a field
 
 <ResponseField name="field($key, $callback)">
