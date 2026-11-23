@@ -15,7 +15,7 @@ Every admin model is built from parameters that define how the administration, t
 | Topic | Parameters |
 | --- | --- |
 | [Fields](/admin/model/fields) | `fields()`, field types and field parameters |
-| [Permissions](/admin/model/permissions) | `$insertable`, `$editable`, `$displayable`, `$deletable`, `$reserved`, `isDeletable()`, custom permissions |
+| [Permissions](/admin/model/permissions) | `$insertable`, `$editable`, `$displayable`, `$deletable`, `$reserved`, `isDeletable()`, `isEditable()`, custom permissions |
 | [Listing and search](/admin/model/listing) | `$orderBy`, `$reversed`, `$minimum`, `$maximum`, `$searches`, `$search`, `scopeAdminRows()`, response hooks, filters, exports |
 | [Settings](/admin/model/settings) | `$settings` – texts, columns, table, grid, search and form behaviour |
 | [Tree, ordering and publishing](/admin/model/tree) | `$belongsToModel`, `$sortable`, `$publishable`, `$single`, `$group`, `$inMenu` |
@@ -23,7 +23,7 @@ Every admin model is built from parameters that define how the administration, t
 | [Layout snippets](/admin/model/layouts) | `$layouts` |
 | [Change history](/admin/model/history) | `$history` |
 | [Rules and events](/admin/model/rules-events) | `$rules`, `onCreate()`, `onUpdate()`, `onDelete()`, modules |
-| [Guards](/admin/model/guards) | `$guards`, `isDeletable()`, `scopeAdminButtons()` |
+| [Guards](/admin/model/guards) | `$guards`, `isDeletable()`, `isEditable()`, `scopeAdminButtons()` |
 | [Model uploads](/admin/model/uploads) | `$privateUploads`, `$deleteFiles`, image compression, `upload()` |
 | [Migrations](/admin/model/migrations) | `$table`, `$timestamps`, `$skipDropping`, `$skipMigration`, migration hooks |
 | [Localization](/admin/model/localization) | `$localization` |

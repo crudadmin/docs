@@ -39,6 +39,32 @@ protected $displayable = true;
   Administrators with the `read` permission but without `update` always open records as a preview.
 </Info>
 
+### Refusing changes of a record
+{/* feature: model.isEditable() */}
+
+A single record can refuse the changes posted from the form in `isEditable()`. It gets the record with the posted changes filled in, not saved yet, so `isDirty()` and `getOriginal()` tell what is being changed. It answers the same way as [`isDeletable()`](#deleting-records):
+
+| answer | the changes |
+| --- | --- |
+| `true` or nothing | are saved |
+| `false` | are not saved |
+| a message or a list of messages | are not saved, the messages tell why |
+
+```php
+public function isEditable($row = null)
+{
+    $row ??= $this;
+
+    if ($row->isDirty('status') && $row->status === 'completed' && $row->items()->whereNull('product_id')->exists()) {
+        return _('The order has unpaired items and can not be completed.');
+    }
+
+    return true;
+}
+```
+
+The form, the editing of a table column and the REST API refuse the whole update with the messages, nothing of the record is saved. A save from code running in the administration is refused too, see [saving from code](/admin/model/guards#saving-from-code-and-outside-the-administration). The changes can also be refused by [`isEditable()` of a guard](/admin/model/guards#refusing-changes-of-a-record), and `getEditAdminRowRestrictions($changes)` returns the restrictions of the model and of all guards for the given changes.
+
 ## Deleting records
 {/* feature: model.deletable, model.isDeletable() */}
 

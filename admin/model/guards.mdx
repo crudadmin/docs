@@ -93,7 +93,7 @@ An access guard on the module administrators belong to (a warehouse, company or 
 ## Switching a guard off for an administrator
 {/* feature: model.guards */}
 
-`isActive($admin)` tells whether the guard applies to the logged administrator. An inactive guard is skipped as a whole: its access rules, `scopeAdminButtons()` and `isDeletable()`.
+`isActive($admin)` tells whether the guard applies to the logged administrator. An inactive guard is skipped as a whole: its access rules, `scopeAdminButtons()`, `isDeletable()` and `isEditable()`.
 
 ```php app/Admin/Guards/GuardOrderWarehouses.php
 public function isActive($admin)
@@ -103,7 +103,7 @@ public function isActive($admin)
 ```
 
 - The method is optional, a guard without it is always active.
-- Without a logged administrator (console, queue, frontend) nobody can be asked and every guard is active. Access rules are not applied there anyway, `isDeletable()` is.
+- Without a logged administrator (console, queue, frontend) nobody can be asked and every guard is active. Access rules are not applied there anyway, `isDeletable()` and `isEditable()` are.
 
 ## Refusing to delete a record
 
@@ -141,9 +141,62 @@ class GuardOrderDeleting extends AdminGuard
   `isDeletable()` runs for every record of the table, so it must not change anything. Keep `scopeAdminButtons()` cheap (`withExists`, `withCount`), it is a part of every page of the table and it is not applied to an opened record. Deleting a record together with its parent ([`deep`](/admin/model/permissions#delete-options)) does not ask the guards of the child records.
 </Warning>
 
+## Refusing changes of a record
+{/* feature: model.guards */}
+
+`isEditable($row)` answers the same way as [`isEditable()` of the model](/admin/model/permissions#refusing-changes-of-a-record): `true` or nothing allows saving, `false` refuses it, a message or a list of messages refuses it and tells why. The record carries the posted changes, not saved yet, so `isDirty()` and `getOriginal()` tell what is being changed. The form, the editing of a table column and the REST API refuse the whole update with the messages of all guards.
+
+```php app/Admin/Guards/GuardOrderCompleting.php
+use Admin\Eloquent\AdminGuard;
+use Admin\Eloquent\AdminModel;
+
+class GuardOrderCompleting extends AdminGuard
+{
+    public function scopeAdminButtons($query)
+    {
+        $query->withExists(['palletes as has_unshipped_palletes' => fn ($query) => $query->where('status', '!=', 'shipped')]);
+    }
+
+    public function isEditable(AdminModel $row)
+    {
+        if ($row->isDirty('status') && $row->status === 'completed' && $row->has_unshipped_palletes) {
+            return _('The order can not be completed until all its palletes are shipped.');
+        }
+
+        return true;
+    }
+}
+```
+
+The data of `scopeAdminButtons()` are loaded the same way as for `isDeletable()`, the changes are filled in on top of them.
+
+### Saving from code and outside the administration
+
+`isEditable()` runs on every save of an existing record, the same way as [admin rules](/admin/model/rules-events) run:
+
+| where the record is saved | guards asked |
+| --- | --- |
+| the form, the editing of a table column, the REST API | every guard, before the files of the record are touched |
+| code running in the administration (a button, a rule, `$row->update()`) | every guard |
+| outside the administration (website, frontend apps, console, queue) | only guards with `$frontend = true` |
+
+```php
+class GuardOrderCompleting extends AdminGuard
+{
+    // Refuse completing the order also when it is saved by the scanner app or a command
+    public $frontend = true;
+}
+```
+
+`$frontend` is `false` by default. A refused save throws `Admin\Exceptions\RowWriteRefusedException` with the messages, rendered as an error response. The check is skipped for a new record, a save without changes and a model without its own `isEditable()` or one of a guard, so it adds no query to other saves.
+
+<Warning>
+  Creating a record does not ask `isEditable()`, refuse it in [validation](/admin/validation) or in `$insertable`. A query updating many rows at once (`Order::where(...)->update()`) saves no model and is not checked.
+</Warning>
+
 ## Calling guards in code
 
-`runAdminGuard($method, $arguments, $callback)` calls a method of every guard of the model which declares it and passes each answer to the callback. The administration decides about deleting by [`canDeleteAdminRow()`](/admin/model/permissions#checking-deletion-in-code), which asks the guards together with the model and reserved records.
+`runAdminGuard($method, $arguments, $callback)` calls a method of every guard of the model which declares it and passes each answer to the callback. The administration decides about deleting by [`canDeleteAdminRow()`](/admin/model/permissions#checking-deletion-in-code), which asks the guards together with the model and reserved records, and about saving changes by `getEditAdminRowRestrictions($changes)`, which asks `isEditable()` of the model and of the guards.
 
 ```php
 $row->runAdminGuard('isDeletable', [$row], function ($answer) {
