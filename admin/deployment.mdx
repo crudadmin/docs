@@ -14,13 +14,23 @@ bash deploy
 
 The script adapts to the project, the same file works in every one of them. Settings of a single project are [`DEPLOY_*` keys of `.env`](#project-settings), hooks belong to `deploy.conf` next to the script. The `deploy` file itself is never edited.
 
-**Current version: 1.1.0.** Check the version of a project with:
+**Current version: 1.2.0.** Check the version of a project with:
 
 ```bash
 bash deploy --version
 ```
 
 The version is also printed at the start and at the end of every deploy.
+
+### Dropping removed columns
+
+`admin:migrate` asks `Do you want drop this column? [y|N]` for every column whose field was removed from the admin model, a manual deploy keeps the question. `--auto-drop` drops them without asking, for that run only:
+
+```bash
+bash deploy --auto-drop
+```
+
+Use it for unattended deploys, e.g. run by an AI agent, after checking that the deployed commits removed those fields on purpose. A renamed field is a new column, the old one with its data is dropped. To drop them on every deploy of one server, add `--auto-drop` to [`DEPLOY_ADMIN_MIGRATE`](#project-settings) in its `.env`.
 
 ### Installation
 
@@ -105,7 +115,7 @@ Settings are `DEPLOY_*` keys of the `.env` file in the project root. They may di
 | `DEPLOY_PHP` | `php` | PHP binary of the project, e.g. `php8.3` on a server where the default PHP is newer. Composer runs with it too. |
 | `DEPLOY_GIT_PULL` | `true` | `false` deploys the code which is already in the directory. |
 | `DEPLOY_MIGRATE` | `false` | `true` runs `php artisan migrate --force` before `admin:migrate`. |
-| `DEPLOY_ADMIN_MIGRATE` | `-f` | Options of `admin:migrate`. Add `--auto-drop` to drop the columns of removed fields without asking. An empty value (`DEPLOY_ADMIN_MIGRATE=`) runs it without options, for old CrudAdmin versions without `-f`. |
+| `DEPLOY_ADMIN_MIGRATE` | `-f` | Options of `admin:migrate`. Add `--auto-drop` to drop the columns of removed fields without asking on every deploy of the server, `bash deploy --auto-drop` adds it for one run. An empty value (`DEPLOY_ADMIN_MIGRATE=`) runs it without options, for old CrudAdmin versions without `-f`. |
 | `DEPLOY_ADMIN_UPDATE` | `true` | `false` skips `admin:update`. |
 | `DEPLOY_NPM` | `auto` | `auto` builds when there is a Vite config, `true` builds always (e.g. Laravel Mix), `false` never. |
 | `DEPLOY_NPM_INSTALL` | `auto` | `ci`, `install`, or `false` to skip installing. `auto` is `ci` with a `package-lock.json`, `install` without it. |
@@ -159,6 +169,7 @@ Moving a project from 1.0.0: move the settings from `deploy.conf` to `.env` on e
 | --- | --- |
 | 1.0.0 | First version of the shared script: CrudAdmin commands, Vite build, `optimize`, queue, Horizon, Reverb and Pulse restarts, Octane reload, `deploy.conf` settings and hooks. |
 | 1.1.0 | Settings are `DEPLOY_*` keys of `.env` (`DEPLOY_PHP` replaces `PHP`), `deploy.conf` stays for hooks. A variable set for one run wins over both files. An empty `DEPLOY_ADMIN_MIGRATE` runs `admin:migrate` without options. Publishing lists the settings in `.env.example`. |
+| 1.2.0 | `bash deploy --auto-drop` drops the columns of removed fields without asking, for that run only. An unknown option stops the script. |
 
 Raise the version in `src/Resources/deploy/deploy` of crudadmin and add a row here with every change of the script.
 
