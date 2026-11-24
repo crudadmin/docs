@@ -759,7 +759,7 @@ The models set is keyed by class name and ordered by the administration, not by 
 
 ## Rows refresh in inactive windows
 
-- The automatic refresh of rows (`table.refresh_interval`) is paused while the admin window is hidden or not focused. A refresh due in that time runs as soon as the user returns to the window. The table header shows the paused synchronization like a disabled one. Screens which must stay current in the background (dashboards on a wall monitor) set `'table.refresh_in_background' => true`.
+- The automatic refresh of rows (`table.refresh_interval`) is paused while the admin window is hidden or not focused. A refresh due in that time runs once the user returns to the window, delayed by a random 1–10 % of the interval per table. Every interval also gets a random 1–10 % on top, so tables of one page never refresh with one burst of requests. The table header shows the paused synchronization like a disabled one. Screens which must stay current in the background (dashboards on a wall monitor) set `'table.refresh_in_background' => true`.
 
 ## Editing in the table
 

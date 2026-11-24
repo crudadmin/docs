@@ -310,8 +310,8 @@ protected $settings = [
 | `tabs.autoload` | `false` loads child models of a tab only when the tab is opened |
 | `tabs.name` | name of the first tab holding fields outside of tabs, default "General" |
 | `form.autoreset` | `false` keeps the created record opened instead of resetting the form |
-| `table.refresh_interval` | automatic refresh of rows in milliseconds, `false` refreshes once per hour, default 60–120 s |
-| `table.refresh_in_background` | `true` refreshes rows also while the admin window is hidden or not focused. By default a refresh falling into that time waits and runs as soon as the user returns to the window, the table header shows "Synchronization paused" meanwhile |
+| `table.refresh_interval` | automatic refresh of rows in milliseconds, `false` refreshes once per hour, default 60–120 s. Each table adds a random 1–10 % to the interval, so tables of one page (e.g. the submodels of a record) do not send their requests at once |
+| `table.refresh_in_background` | `true` refreshes rows also while the admin window is hidden or not focused. By default a refresh falling into that time waits and runs once the user returns to the window, each table delayed by its own random 1–10 % of the interval, the table header shows "Synchronization paused" meanwhile |
 | `table.reload_on_update` | reloads all rows after a record is saved |
 
 ### Read-only forms
