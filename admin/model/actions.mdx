@@ -225,6 +225,41 @@ public function fire(AdminModel $row)
 }
 ```
 
+When the opened record is saved, the action runs again with `complete`, so the button refreshes what the saved record changed.
+
+### Reloading after the action
+{/* feature: model.buttons */}
+
+The pressed rows are reloaded after every action. These properties reload more:
+
+<ResponseField name="$reloadAll" type="bool">
+  All rows of the table instead of only the pressed ones.
+</ResponseField>
+
+<ResponseField name="$reloadRow" type="bool|array">
+  The opened row of the form with the values of the reloaded row, or only the listed columns.
+</ResponseField>
+
+<ResponseField name="$reloadChildren" type="bool">
+  The child models (tabs) of the opened row.
+</ResponseField>
+
+<ResponseField name="$reloadParentChildren" type="bool">
+  The other child models (tabs) of the parent row, e.g. when a button in a tab opens a record whose saving changes the data of the other tabs.
+</ResponseField>
+
+```php
+class ResolveIncident extends Button
+{
+    public $reloadParentChildren = true;
+
+    public function fire(AdminModel $row)
+    {
+        return $this->open($row->incident);
+    }
+}
+```
+
 ### Custom Vue component
 
 ```php
