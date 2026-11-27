@@ -170,6 +170,7 @@ protected $settings = [
 | `type` | `integer` sorts the column numerically in the browser |
 | `sort_by` | sorts the column by another column or by a value selected in `scopeAdminRows()`, in the database when the query has it; a list uses the first one the query has |
 | `sortable` | `false` turns off [sorting by the column](/admin/model/listing#sorting-by-a-column) |
+| `tooltip` | explanation shown on hover of the column header, e.g. how the value is calculated; the header gets a question mark next to its name. Falls back to the [`tooltip`](/admin/model/fields/ui) of the field; write it in the source language with `_()` |
 | `photo_limit` | files shown in a cell of a file column, `1` by default; the others open in a gallery from the `+N` button next to them |
 | `editable` | `false` turns off switching the column to its field in the table, see [`columnEditable`](/admin/model/fields/ui#listing-table) |
 
