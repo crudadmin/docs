@@ -186,7 +186,7 @@ protected $settings = [
 ];
 ```
 
-`created_at` gets the header *Vytvorené dňa* and `updated_at` *Posledná zmena*, both rendered as date and time and sorted in the database. Rename them with `columns.created_at.name`. The administrator can turn the columns on and off in the columns list either way.
+`created_at` gets the header *Vytvorené dňa* and `updated_at` *Posledná zmena*, both rendered as date and time and sorted in the database. Rename them with `columns.created_at.name`. The administrator can turn a declared column on and off in the columns list either way. `created_at` is offered in the columns list of every model with timestamps even without a field or a `columns.created_at` setting, switched off and shown as `d.m.Y H:i`.
 
 ### Adding new columns
 {/* feature: settings.columns.*.encode, settings.columns.*.component */}
