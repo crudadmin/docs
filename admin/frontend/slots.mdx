@@ -59,6 +59,19 @@ defineProps(['user']);
 
 The dashboard page shows the [`dashboard`](/admin/configuration#branding) configuration: the name of a global Vue component or a Blade file. Without it, `resources/views/admin/dashboard.blade.php` is rendered when it exists, otherwise the default dashboard: the [statistics](/admin/dashboard/statistics), each in a box of its own, under the [welcome message](/admin/dashboard/statistics#the-default-dashboard).
 
+An own dashboard replaces the whole default one. It can keep its parts with the global components `<WelcomeMessage>` and `<StatisticsRenderer>`: `once` shows the welcome only the first time the dashboard is opened after signing in, as the default dashboard with statistics does.
+
+```vue resources/js/components/Dashboard.vue
+<template>
+    <div>
+        <WelcomeMessage once />
+        <StatisticsRenderer />
+
+        <OwnDashboardBox />
+    </div>
+</template>
+```
+
 ## Blade slots
 
 Two empty Blade views of the admin are included in every page of a signed-in administrator. Override them in `resources/views/vendor/admin/slots`.
