@@ -342,7 +342,7 @@ Buttons also look into `resources/views/admin/components/buttons`, layouts into 
 
 ```php config/admin.php
 'custom_rules' => [
-    'money' => 'type:decimal|min:0',
+    'percent' => 'type:decimal|decimalLength:5,2|min:0|max:100',
 ],
 
 'global_rules' => [
@@ -351,7 +351,7 @@ Buttons also look into `resources/views/admin/components/buttons`, layouts into 
 ```
 
 ```php
-'price' => 'name:Price|money',
+'discount' => 'name:Discount|percent',
 ```
 
 Parameters of an alias override parameters written on the field, while parameters written on the field win over `global_rules`.

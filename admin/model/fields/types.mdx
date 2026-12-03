@@ -105,8 +105,8 @@ The value is cast to `int`. The column is unsigned when `min` is `0` or greater,
 'weight' => 'name:Weight (kg)|type:decimal|decimalLength:10,3',
 ```
 
-The column is `decimal(8,2)` unless [`decimalLength`](/admin/model/fields/database#decimal-precision) is set. Values are rounded to the scale by the database
-and cast to `float`.
+The column is `decimal(8,2)` unless [`decimalLength`](/admin/model/fields/database#decimal-precision) or [`money`](/admin/model/fields/database#amounts-of-money) is set. Values are rounded to the scale by the database
+and cast to `float`, a value out of the range of the column is refused.
 
 ## Checkbox
 {/* feature: field-type.checkbox */}

@@ -70,6 +70,26 @@ public function fields()
 
 `decimalLength:10:3` is accepted as well.
 
+A decimal field validates the range its column can store, `decimal(8,2)` accepts ±999999.99. A bigger value is refused by the form, instead of being saved as the maximum of the column by a database without the strict mode. `unsigned` and own `min`/`max` of the field win over the range.
+
+### Amounts of money
+{/* feature: field.money */}
+
+`money` sets the length of a decimal column of an amount of money, `decimal(11,2)` (up to 999 999 999.99). The type stays written on the field.
+
+```php
+'price' => 'name:Price|type:decimal|money',
+'total' => 'name:Total|type:decimal|money|decimalLength:13,2',
+```
+
+The length of every `money` field of the project is changed in `custom_rules` of `config/admin.php`, the next `admin:migrate` widens their columns. A `decimalLength` written on the field still wins.
+
+```php config/admin.php
+'custom_rules' => [
+    'money' => 'decimalLength:13,2',
+],
+```
+
 ## Encrypted values
 {/* feature: field.encrypted */}
 
