@@ -142,6 +142,40 @@ extends: ['./node_modules/@crudadmin/helpers/nuxt'],
 The endpoints are not under `api/`, so `config/cors.php` has to let the frontend origin reach
 `admin/*` and `vendor/*`.
 
+### Images, links and texts on Nuxt
+{/* feature: config.frontend_editor */}
+
+`uploadable()`, `linkable()` and `@editor` are PHP helpers of Blade pages. A Nuxt website uses the same
+static content through the npm package `@crudadmin/website`, extended after the helpers layer:
+
+```ts nuxt.config.ts
+extends: ['@crudadmin/helpers/nuxt', '@crudadmin/website/nuxt'],
+```
+
+```vue
+<template>
+    <a :href="linkable('footer.contact', '/kontakt')">{{ __('Kontakt') }}</a>
+    <img :src="uploadable('home.hero', heroImage)" alt="">
+    <a :href="uploadable('price-list', '/files/cennik.pdf')">{{ __('Cenník') }}</a>
+    <div v-html="editable('home.intro', __('<p>Vitajte</p>'))" />
+</template>
+```
+
+| Function | Returns |
+| --- | --- |
+| `linkable(key, url)` | the saved url of the key or `url`, `linkable(url)` uses the url as the key |
+| `uploadable(key, url)` | the uploaded image or file of the key or `url` |
+| `editable(key, html, editor)` | the saved HTML of the key or `html`, edited with a named editor of [`text_editor`](/admin/configuration#text-editor) |
+
+The functions are auto-imported, also in templates, and in scripts they come from `useCrud()`. Visitors get
+the values saved for the language of the page, loaded once on the server. In the edit mode the elements get
+pencils: links and files are changed in a dialog, images are uploaded and formatted texts are edited in place
+with the same editor as in the administration. Texts of `__()` keep the editor described above.
+
+The values are read by every visitor from `GET admin/api/frontend-editor/static-content?language=sk` and saved
+through `admin/api/frontend-editor/static-content/{link,image,content}` with the editor token. Run
+`php artisan admin:migrate` after updating `crudadmin/website`, the static content gets the `content` column.
+
 A frontend built with something else repeats the same handshake on its own. The token is valid
 only for the frontend editor, not for the administration or the REST API. The edit mode is
 stored in the browser.
