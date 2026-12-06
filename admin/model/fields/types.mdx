@@ -66,10 +66,13 @@ A textarea without a length limit. Use `longtext` for content larger than 64 KB.
 ## Rich-text editor
 {/* feature: field-type.editor, field-type.longeditor */}
 
-A [CKEditor](https://ckeditor.com/) input stored as HTML. Use `longeditor` for a `longtext` column.
+A formatted text input stored as HTML. Use `longeditor` for a `longtext` column. The editor (CKEditor 4 or
+Tiptap, its tools and height) is a named editor of [`text_editor`](/admin/configuration#text-editor), picked
+with the [`editor`](/admin/model/fields/ui#form-helpers) parameter.
 
 ```php
-'content' => 'name:Content|type:editor|editorHeight:400',
+'content' => 'name:Content|type:editor',
+'perex' => 'name:Perex|type:editor|editor:perex',
 ```
 
 Editor fields are hidden in the listing table by default, add [`columnVisible`](/admin/model/fields/ui#listing-table) to show them.

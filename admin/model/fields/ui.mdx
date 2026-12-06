@@ -45,7 +45,7 @@ public function fields()
 All labels, including `tooltip` and `columnName`, are also collected for [Gettext translations](/admin/model/localization).
 
 ## Form helpers
-{/* feature: field.counter, field.editorHeight */}
+{/* feature: field.counter, field.editor */}
 
 <ResponseField name="counter">
   Displays a `length/max` character counter below the input. Combine it with `max`.
@@ -53,10 +53,19 @@ All labels, including `tooltip` and `columnName`, are also collected for [Gettex
   `name:Perex|type:text|max:160|counter`
 </ResponseField>
 
-<ResponseField name="editorHeight">
-  The height of an `editor` field in pixels.
+<ResponseField name="editor">
+  The editor of an `editor` or `longeditor` field: a named editor of
+  [`text_editor.editors`](/admin/configuration#text-editor) (`full`, `simple`, `inline` or one of the project).
+  Without it the field uses `text_editor.default`.
 
-  `name:Content|type:editor|editorHeight:400`
+  `name:Perex|type:editor|editor:perex`
+
+  In the array notation the value may be an editor array, merged over the editor named by its `name`
+  key (or over the default editor), e.g. a taller editor for one field:
+
+  ```php
+  'content' => ['name' => 'Content', 'type' => 'editor', 'editor' => ['name' => 'article', 'height' => 600]],
+  ```
 </ResponseField>
 
 ## Listing table

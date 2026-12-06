@@ -507,6 +507,56 @@ File browser of the editor field.
 Use only the `filemanager` array. Old boolean settings were removed in v6; see the
 [upgrade guide](/admin/upgrade-guide/v6#file-browser-configuration).
 
+### Text editor
+{/* feature: config.text_editor */}
+
+Editors of the `editor` and `longeditor` fields. The administration and the [frontend editor](/packages/website/frontend-editor)
+of websites mount the same editor from the `@crudadmin/text-editor` package, so an editor configured here is the same
+editor in both. An editor is named once and fields pick it by its name with the [`editor`](/admin/model/fields/ui#form-helpers)
+parameter.
+
+```php config/admin.php
+'text_editor' => [
+    'driver' => 'tiptap',  // tiptap | ckeditor4, engine of the editors which name none
+    'default' => 'article', // editor of the fields without the editor parameter
+    'editors' => [
+        'article' => ['height' => 400],
+        'perex' => [
+            'tools' => ['bold', 'italic', 'link', 'removeFormat'],
+            'height' => 120,
+        ],
+        'legacy' => [
+            'driver' => 'ckeditor4',
+            'options' => ['language' => 'en'], // CKEditor 4 configuration of this editor
+        ],
+    ],
+],
+```
+
+```php
+'content' => 'name:Content|type:editor',              // the default editor, article
+'perex' => 'name:Perex|type:editor|editor:perex',
+```
+
+An editor has these keys, all optional:
+
+| Key | Description |
+| --- | --- |
+| `driver` | `tiptap` or `ckeditor4`, defaults to `text_editor.driver` (`ckeditor4` when unset). |
+| `tools` | A profile, `full` (default), `simple` (bold, italic, link, lists) or `inline` (bold, italic, link), or a list of tools: `undo`, `redo`, `heading`, `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `removeFormat`, `link`, `bulletList`, `orderedList`, `blockquote`, `align`, `image`, `table`, `horizontalRule`, `codeBlock`, `source`. |
+| `height` | Pixels or a CSS length. Editors of the administration are 250px high without it. |
+| `options` | Options of the driver itself: the CKEditor 4 configuration, or the options of the Tiptap `Editor`. |
+
+The editors `full`, `simple` and `inline` always exist, an editor of the same name in `editors` replaces them.
+`ckeditor4` is a lighter choice for existing content: the `full` tools keep its `config.js`. `tiptap` is an MIT
+licensed editor, the CKEditor 4 script is not loaded with the administration while the default editor uses it.
+
+<Warning>
+  Tiptap keeps only the content its tools allow: an editor with the `simple` tools drops headings, tables and images
+  of a saved text, styles and classes pasted from other editors are dropped by every editor. Try the driver on
+  existing content before switching a project to it.
+</Warning>
+
 ## Optional modules
 
 ### Frontend editor

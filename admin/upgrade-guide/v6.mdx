@@ -430,7 +430,7 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 | `column_name` | `columnName` |
 | `sub_component`, `component_sub` | `subComponent` |
 | `unique_options` | `uniqueOptions` |
-| `editor_height` | `editorHeight` |
+| `editor_height` | removed, see below |
 | `phone_link` | `phoneLink` |
 | `date_step` | `dateStep` |
 | `decimal_length` | `decimalLength` |
@@ -438,6 +438,9 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 | `required_with_values` | `requiredWithValues` |
 
 - Rename them everywhere: string and array notation, conditions (`inaccessibleColumnIf`, `…IfNot`, `…IfIn`, `…IfNotIn`), `custom_rules`, field mutations, `hasFieldParam()` / `getFieldParam()` calls, reads such as `$field['column_name']` and custom Vue components reading `field.column_component`. The alias `component_sub` is gone, use `subComponent`.
+- `editor_height` has no new name. The height of an editor belongs to a named editor of
+  [`text_editor.editors`](/admin/configuration#text-editor), picked with `editor:name`, or to an editor array
+  of the field: `'editor' => ['height' => 400]`. `admin:upgrade:fields` lists every `editor_height` for a change by hand.
 - Behavior is unchanged. An old name is passed to the Laravel validator as an unknown rule and the parameter has no effect (the column is listed again, the decimal column gets the default `8,2` precision on the next migration, etc.).
 - `php artisan admin:upgrade:fields` renames them in string literals of the PHP files of `app/` and `config/` (`--path` for other directories). Field keys named like a parameter and other texts stay untouched. A `'column_name'` string standing alone is only reported, it may also be a database column. Vue and JavaScript files of `resources/` are reported too, change them by hand. `admin:upgrade` runs the step after `admin:upgrade:settings`.
 - Packages built on CrudAdmin (`crudadmin/eshop`, `crudadmin/invoices`, `crudadmin/helpers`) use the new names, update them together with `crudadmin/crudadmin`.
@@ -561,6 +564,14 @@ public function getFilterStates()
 - The admin-specific bootstrap request and controller live in `crudadmin/crudadmin` (`Admin\Bootstrap\AdminBootstrapRequest`, `Admin\Http\Controllers\BootstrapController`). The reusable `Admin\Core\Bootstrap\BootstrapRequest` remains in `crudadmin/framework`.
 
 - CKEditor receives filebrowser URLs directly in its instance configuration. Custom editor initializers must supply those options from `useSettingStore().filemanager` inside the admin or `CAEditor.config.filemanager` after public-page editor bootstrap. Republish the matching CKEditor `config.js`; the `window.crudadmin.ckeditorConfig(config)` customization hook remains supported.
+- Editor fields (`editor`, `longeditor`) and HTML translations of gettext are mounted through `@crudadmin/text-editor`,
+  configured by the new [`text_editor`](/admin/configuration#text-editor) config key, a field picks a named editor
+  with the `editor` parameter. CKEditor 4 stays the default driver, nothing changes for a project without the key. The
+  editor no longer replaces a `textarea.js-editor`: the `js-editor` and `editor_replaced` classes, `useCkEditor()` and
+  `getCkEditorConfiguration()` are removed, the value of the field is submitted from a hidden `textarea` carrying the
+  field name and `data-text-editor` (the id of the CKEditor instance). Custom scripts reading `CKEDITOR.instances` by
+  the id of the field textarea read that attribute instead. The CKEditor 4 script is loaded with the administration
+  only while the default editor uses `ckeditor4`.
 
 - Authentication form configuration is grouped under `useAuthStore().config.form`: `column`, `input_type`, `title`, `placeholder`, `password_reset` and flashed `errors`. Update custom login/reset views; provider selection remains under `config`.
 
