@@ -54,6 +54,12 @@ Add the [`@gettext`](/packages/website/scripts#gettext-in-javascript) directive 
 
 A text used more than once on a page can not be edited in place. Change it in the translations of the administration.
 
+On a Nuxt website with `@crudadmin/website` the texts of `__()` carry invisible markers with their source
+text in the edit mode, so the editor knows the exact text: texts equal to a translation by chance get no
+pencil and the same translation of two source texts is editable. Texts with parameters are not marked:
+write a sentence with `%s` placeholders (`__('Ordinujeme od %s', time)`), never glue translated pieces
+together.
+
 ## Images and files
 
 ```php
