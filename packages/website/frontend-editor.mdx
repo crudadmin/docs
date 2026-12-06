@@ -117,27 +117,22 @@ an error instead of opening the website.
 The **Editor mode** dropdown of the administration then offers **Webový editor**, which opens
 `{WEB_URL}/?admin_token=…` in a new tab.
 
-On a Nuxt frontend, do not write this by hand. The `@crudadmin/helpers` layer ships the whole
-handshake as the auto-imported `installEditor()`; call it once when the app mounts:
-
-```vue app/app.vue
-<script setup>
-onMounted(() => {
-    installEditor();
-});
-</script>
-```
-
-It reads `admin_token` from the url, stores it in `localStorage` (`ca_admin_token`) and strips
-the query string, so the editor survives navigation and reloads. Then it calls
-`GET /admin/api/frontend-editor/initialize` with `Authorization: Bearer {admin_token}`, puts the
-answer into `window.CAEditorConfig` and injects the returned `scripts` and `styles`.
-
-The layer has to be extended for the composable to be available:
+On a Nuxt frontend, do not write this by hand. The layer of the npm package `@crudadmin/website` runs
+the whole handshake by itself, after the page is hydrated:
 
 ```ts nuxt.config.ts
-extends: ['./node_modules/@crudadmin/helpers/nuxt'],
+extends: ['@crudadmin/helpers/nuxt', '@crudadmin/website/nuxt'],
 ```
+
+It reads `admin_token` from the url, stores it in `localStorage` (`ca_admin_token`), turns the edit mode
+on and reloads the page without the token, so the editor survives navigation and reloads. With a stored
+token it calls `GET /admin/api/frontend-editor/initialize`, puts the answer into `window.CAEditorConfig`
+(with the token) and injects the returned `scripts` and `styles`.
+
+<Note>
+  Projects calling `installEditor()` of `@crudadmin/helpers` in `app.vue` remove the call. The composable
+  is deprecated: with `@crudadmin/website` it does nothing, without it it still runs the handshake.
+</Note>
 
 The endpoints are not under `api/`, so `config/cors.php` has to let the frontend origin reach
 `admin/*` and `vendor/*`.
