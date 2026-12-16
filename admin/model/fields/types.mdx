@@ -110,6 +110,7 @@ The value is cast to `int`. The column is unsigned when `min` is `0` or greater,
 
 The column is `decimal(8,2)` unless [`decimalLength`](/admin/model/fields/database#decimal-precision) or [`money`](/admin/model/fields/database#amounts-of-money) is set. Values are rounded to the scale by the database
 and cast to `float`, a value out of the range of the column is refused.
+Tables show the number in the [number format](/admin/configuration#number-format) of the project.
 
 ## Checkbox
 {/* feature: field-type.checkbox */}

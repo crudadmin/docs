@@ -557,6 +557,20 @@ licensed editor, the CKEditor 4 script is not loaded with the administration whi
   existing content before switching a project to it.
 </Warning>
 
+## Number format
+
+`decimal` fields in the tables of the administration have one format for the whole project, `344937.03` is shown as `344 937,03`:
+
+```php config/admin.php
+'number_format' => [
+    'decimal_separator' => ',',
+    'thousands_separator' => ' ', // an empty string turns the grouping off
+],
+```
+
+The number of decimals comes from [`decimalLength`](/admin/model/fields/database#decimal-precision) of the field and the number never
+wraps. The column is aligned to the right with its header. `integer` fields are not formatted, they may hold a year or a code. Forms and exports are not affected.
+
 ## Optional modules
 
 ### Frontend editor
