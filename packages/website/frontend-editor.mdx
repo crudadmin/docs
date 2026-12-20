@@ -203,6 +203,85 @@ The values come with the [bootstrap request](#one-bootstrap-request), other fron
 through `admin/api/frontend-editor/static-content/{link,image,content}` with the editor token. Run
 `php artisan admin:migrate` after updating `crudadmin/website`, the static content gets the `content` column.
 
+### Rows of admin models on Nuxt
+{/* feature: config.frontend_editor */}
+
+A row of an admin model listed on the page is edited there too. Mark its element with `editableRow(table, id)` and
+the elements of its fields with `data-editable`:
+
+```vue
+<article v-for="article in articles" :key="article.id" v-bind="editableRow('articles', article.id)">
+    <img data-editable="image" :src="article.image" alt="">
+    <h2 data-editable="title">{{ article.title }}</h2>
+    <div data-editable="content" v-html="article.content" />
+</article>
+```
+
+In the edit mode the row gets an orange icon. A click on it starts editing the
+marked fields on the page, a click on a field does the same. A row without `data-editable` opens its form. The menu under
+the mouse has the other actions:
+
+- **Upraviť záznam** opens the form of the administration over the page, with all fields, tabs and buttons of the row.
+- **Otvoriť v administrácii** opens the row in the administration in a new tab.
+- **Skryť na webe** unpublishes the row. A website listing only published rows loses it, so a notice offers to take it
+  back for 10 seconds, later it is published in the administration. A row listed while hidden gets **Zobraziť na webe**.
+- **Vymazať** deletes the row after a confirmation. A row used in other modules is deleted only after a second one
+  with their names.
+
+The last two are shown only when the model has `$editableOnWebsite`, supports them (`$publishable`, `$deletable`,
+`$minimum`, `isDeletable()`) and the administrator has the permission.
+
+| Type of the field | Edited in place as |
+| --- | --- |
+| `string`, `text`, `integer`, `decimal` | plain text |
+| `editor`, `longeditor` | the text editor of the field, with the same tools as in the administration |
+| `file` | a dialog with the choice of a new file |
+| other types, fields with conditions (`readonlyIf`, `hideFromFormIf`…) | opens the form |
+
+Texts are saved while typing. They run the same validation, permissions, admin rules and history as the form, a refused
+value returns to the last saved one. Localized fields are saved in the language of the page.
+
+Fields edited in place have to be allowed by the model, because the token of the editor is stored in the browser of the
+website. The form opened over the page does not need it, it uses the session of the administration:
+
+```php
+class Article extends AdminModel
+{
+    // true for all fields, or a list of them
+    protected $editableOnWebsite = ['title', 'content', 'image'];
+}
+```
+
+#### Adding rows
+
+Put `<EditableNewRow>` after the last row of the list. In the edit mode it is an orange box opening the form of a new
+row, visitors get nothing:
+
+```vue
+<article v-for="article in articles" v-bind="editableRow('articles', article.id)">…</article>
+<EditableNewRow table="articles" />
+```
+
+The box is shown only while the administrator may add a row: the model is `$insertable`, its `$maximum` is not reached and
+the administrator has the `insert` permission. Its label is `buttons.create` of the model settings. Child models without a
+page of their own are not supported. The box takes the whole width of a grid or
+a wrapped flexbox. In a list wrap it in an element with `tag="li"`.
+
+A request with the token reaches only these fields of rows the administrator sees in the module. Everything else sent with
+it, also models nested in the form by `$inParent`, is ignored.
+
+After a change the website loads its `useAsyncData()` again. Rows kept elsewhere, e.g. in a store, are loaded in a hook:
+
+```js
+nuxtApp.hook('crudadmin:website:row', ({ table, id }) => useBootstrap().refresh(['articles']));
+```
+
+<Note>
+  Browsers send the session to the form only when the website and the administration share the same site and protocol, e.g.
+  `https://www.example.com` and `https://api.example.com`. Otherwise the dialog offers to open the row in a new tab. In local
+  development proxy the website to a domain next to the api: `valet proxy example http://localhost:3000 --secure`.
+</Note>
+
 A frontend built with something else repeats the same handshake on its own. The token is valid
 only for the frontend editor, not for the administration or the REST API. The edit mode is
 stored in the browser.

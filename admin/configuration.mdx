@@ -573,6 +573,17 @@ wraps. The column is aligned to the right with its header. `integer` fields are 
 
 ## Optional modules
 
+### Embedding the administration
+{/* feature: config.frontend_editor */}
+
+Other websites can not show the administration in an iframe (`Content-Security-Policy: frame-ancestors 'self'`). The
+website of the [stateless frontend editor](/packages/website/frontend-editor#separate-frontend) is allowed
+automatically, add others here:
+
+```php
+'frame_ancestors' => ['https://intranet.example.com'],
+```
+
 ### Frontend editor
 {/* feature: config.frontend_editor, config.storage.allowed_extensions */}
 
