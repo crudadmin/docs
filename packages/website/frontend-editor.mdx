@@ -201,7 +201,42 @@ with more texts or images inside, like a card, keeps a pencil on each of them.
 
 The values come with the [bootstrap request](#one-bootstrap-request), other frontends read them from `GET admin/api/frontend-editor/static-content?language=sk`. They are saved
 through `admin/api/frontend-editor/static-content/{link,image,content}` with the editor token. Run
-`php artisan admin:migrate` after updating `crudadmin/website`, the static content gets the `content` column.
+`php artisan admin:migrate` after updating `crudadmin/website`, the static content gets the columns `content` and `metadata`.
+
+#### Cropping and resizing images
+
+An image is chosen in the dialog or dropped on it, or right on the image of the page. It shows in its place on the
+page before it is saved, and so does every move of the crop frame. The frame keeps the ratio of the place on the page
+(**Podľa webu**), has any ratio (**Voľný výrez**), or the image is shown whole (**Celý obrázok**). A default image of the
+website can be cropped too, it is uploaded then.
+
+The image is prepared when it is saved: the server crops it, makes it as big as the website needs (the size of the
+element for screens with two pixels per point and windows up to 1920 px wide, at most 2560 px) and stores it in the
+directory `dynamic` of resized images. `uploadable()` returns this version, a changed crop gets a new `?v=`. The original stays, the
+dialog always opens it with the saved crop. The column `metadata` keeps the crop in fractions (0 - 1) of the
+original, so a prepared image missing after clearing of the resized images is created again.
+
+SVG and GIF images are shown as they were uploaded. Images uploaded before the update are prepared when they are saved again.
+
+The crop frame can be used in other forms, it has no dependencies:
+
+```js
+import { createImageCropper } from '@crudadmin/website/cropper';
+import '@crudadmin/website/cropper/style.css';
+
+const cropper = createImageCropper({
+    ratios: [
+        { name: 'card', label: '4:3', ratio: 4 / 3 },
+        { name: 'free', label: __('Voľný výrez'), ratio: null },
+        { name: 'whole', label: __('Celý obrázok'), ratio: 'whole' },
+    ],
+    onChange: (crop) => {}, // { x, y, width, height } in fractions, null is the whole image
+});
+
+form.append(cropper.element);
+
+await cropper.load(url, { crop: null, mode: 'card' });
+```
 
 ### Rows of admin models on Nuxt
 {/* feature: config.frontend_editor */}
