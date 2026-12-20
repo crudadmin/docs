@@ -45,7 +45,7 @@ Route::get('contact', [ContactController::class, 'index'])->seo();
 Route::get('blog/{article}', [BlogController::class, 'show'])->seo(['group' => 'blog']);
 ```
 
-The **SEO routes** module in the **Settings** group lists these routes the next time an administrator opens it. The row of the `/` url is the default of the whole website.
+The **SEO routes** module in the **Settings** group lists these routes when an administrator opens it. The row of the `/` url is the default of the whole website.
 
 Routes of one `group` share one row, e.g. all articles of a blog. Select the group of a page in its view:
 
@@ -96,6 +96,78 @@ SEO::set('type', 'article');
 ```
 
 A `type` in the defaults of `@metatags` changes the type of every page without its own. The type is taken only from these two places, never from the SEO routes or from the columns of the model. There is no `@type` directive, Blade would compile `"@type"` of JSON-LD scripts written in a view.
+
+### Limits of texts
+
+The module limits the texts to what search engines and social networks show and counts the characters below the fields:
+
+| Field | Characters |
+| --- | --- |
+| Title | 70, without the name of the website |
+| Description | 160 |
+| Title for social networks | 70 |
+| Description for social networks | 200 |
+| Keywords | 255 |
+
+Longer texts saved before keep working until the row is edited.
+
+### Social networks
+
+The **SEO routes** module has its own title and description for social networks. They are used in `og:title`, `og:description` and the Twitter tags of their url only. Without them, the title and the description of the page are used.
+
+## Separate frontends (Nuxt)
+
+Mark a page with `useMeta()` of `@crudadmin/website`. The second parameter holds the texts used until an administrator changes them:
+
+```vue app/pages/contact.vue
+<script setup>
+useMeta('contact', {
+    title: __('Contact'),
+    description: __('Visit our bakery in the city centre.'),
+});
+</script>
+```
+
+```vue app/pages/services/[slug].vue
+<script setup>
+const { slug } = useRoute().params;
+
+useMeta(`services-slug:${slug}`, () => ({ title: service.value?.name }));
+</script>
+```
+
+`useMeta()` is also returned by `useCrud()`. The key is the name of the route with the parameters of a dynamic page after colons, the same as the key of a [site tree](/packages/website/site-tree#separate-frontends-nuxt) item.
+
+<Warning>
+  Write the key as a literal, or as a template starting with one. Pages are found in the sources of the website by it, a key in a variable is not imported.
+</Warning>
+
+The texts may also be a ref or a getter. Besides `title` and `description` they accept `keywords`, `image`, `ogTitle`, `ogDescription`, `canonical`, `robots` and `type`. The canonical url, `hreflang` and the tags of social networks are added by `useSeo()` of `@crudadmin/helpers`. Set `NUXT_PUBLIC_SITE_URL` on production, absolute urls are built from it.
+
+### Name of the website in titles
+
+Write only the title of the page, in the code and in the administration. The name of the website is added to all of them in `nuxt.config.ts`:
+
+```ts nuxt.config.ts
+crudadmin: {
+    seo: {
+        siteName: 'Example Bakery',
+        titleTemplate: '%s · Example Bakery', // "%s - Example Bakery" by default
+    },
+},
+```
+
+### Import into the administration
+
+Enable `seo.enabled` together with the [stateless editor](/packages/website/frontend-editor#separate-frontend) and run `php artisan admin:migrate`. Opening the **SEO routes** module then imports the marked pages from `{WEB_URL}/_crudadmin/pages`, which the Nuxt layer serves. The server of the administration must reach this url. Without an answer, the module opens with the pages it already has.
+
+- A page is found by its key, so a page with a new url keeps its texts. Rows of removed pages stay.
+- Pages of dynamic routes are added with the [`crudadmin:website:pages`](/packages/website/site-tree#separate-frontends-nuxt) hook. The plugin must run on the server too, do not name it `*.client.js`.
+- Empty values use the texts of the website. The image of the homepage is the default image of the whole website.
+
+### Editing on the website
+
+In the edit mode, the pencil of a site tree item offers **Edit page SEO** when its page uses `useMeta()`. The dialog edits the title, description, texts for social networks and the image. Texts are saved in the language of the website, the image is shared by all languages. Saving requires the `update` permission of the module.
 
 ## SEO facade
 

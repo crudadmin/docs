@@ -130,10 +130,32 @@ the whole handshake by itself, after the page is hydrated:
 extends: ['@crudadmin/helpers/nuxt', '@crudadmin/website/nuxt'],
 ```
 
-It reads `admin_token` from the url, stores it in `localStorage` (`ca_admin_token`), turns the edit mode
-on and reloads the page without the token, so the editor survives navigation and reloads. With a stored
-token it calls `GET /admin/api/frontend-editor/initialize`, puts the answer into `window.CAEditorConfig`
-(with the token) and injects the returned `scripts` and `styles`.
+It reads `admin_token` from the url, stores it in the cookie `ca_admin_token`, turns the edit mode on and
+reloads the page without the token, so the editor survives navigation and reloads.
+
+### One bootstrap request
+
+A page of the website makes a single request on load, the [bootstrap](/development/bootstrap) of `crudadmin/helpers`.
+`crudadmin/website` adds its sections to it by itself, the `AppRequest` of the project does not change:
+
+| Section | Sent to | Content |
+| --- | --- | --- |
+| `website` | everyone | changed links, images and texts, the site tree, meta tags |
+| `websiteEditor` | signed in administrators | scripts and configuration of the editor, source texts |
+
+The Nuxt server sends the token of the cookie in the `Admin-Token` header, so `Authorization` stays free for the clients of
+the website. Administrators also get hidden items of the site tree in `website`. An invalid or expired token gets the data
+of a visitor and the website forgets it.
+
+Visitors get only translated texts in `locale.translations` of the project, a text without a translation shows its source.
+Administrators get the whole catalog, the editor needs it.
+
+The sections are bound into the Pinia stores `website` and `websiteEditor`. Turning the edit mode on and off asks the api for
+nothing. Pages rendered for an administrator are sent with `Cache-Control: private, no-store`.
+
+<Warning>
+  The website needs `crudadmin.bootstrap.enabled: true` in `nuxt.config.ts` and the route `BootstrapResolver::routes()`.
+</Warning>
 
 <Note>
   Projects calling `installEditor()` of `@crudadmin/helpers` in `app.vue` remove the call. The composable
@@ -173,7 +195,7 @@ the values saved for the language of the page, loaded once on the server. In the
 pencils: links and files are changed in a dialog, images are uploaded and formatted texts are edited in place
 with the same editor as in the administration. Texts of `__()` keep the editor described above.
 
-The values are read by every visitor from `GET admin/api/frontend-editor/static-content?language=sk` and saved
+The values come with the [bootstrap request](#one-bootstrap-request), other frontends read them from `GET admin/api/frontend-editor/static-content?language=sk`. They are saved
 through `admin/api/frontend-editor/static-content/{link,image,content}` with the editor token. Run
 `php artisan admin:migrate` after updating `crudadmin/website`, the static content gets the `content` column.
 

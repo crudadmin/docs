@@ -231,3 +231,22 @@ return [
     'store' => true,
 ];
 ```
+
+## Sections of packages
+
+A package adds its sections to every bootstrap response without a change of the `AppRequest` of the project. Register them in a service provider:
+
+```php
+use AdminHelpers\Bootstrap\BootstrapResolver;
+
+BootstrapResolver::extend('my-package', function (array $data, array $only) {
+    // $only holds the requested sections, it is empty for all of them
+    if (! $only || in_array('myPackage', $only)) {
+        $data['myPackage'] = ['version' => '1.0'];
+    }
+
+    return $data;
+});
+```
+
+The callback is registered once and serves every request, so it must not keep anything of a request.
