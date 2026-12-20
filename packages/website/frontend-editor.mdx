@@ -195,6 +195,10 @@ the values saved for the language of the page, loaded once on the server. In the
 pencils: links and files are changed in a dialog, images are uploaded and formatted texts are edited in place
 with the same editor as in the administration. Texts of `__()` keep the editor described above.
 
+One element has one pencil. When a link or a file holds a single text of `__()` or a single `uploadable()` image, its
+pencil opens a menu on hover or a click with the actions of both, e.g. **Upraviť text** and **Zmeniť súbor**. A link
+with more texts or images inside, like a card, keeps a pencil on each of them.
+
 The values come with the [bootstrap request](#one-bootstrap-request), other frontends read them from `GET admin/api/frontend-editor/static-content?language=sk`. They are saved
 through `admin/api/frontend-editor/static-content/{link,image,content}` with the editor token. Run
 `php artisan admin:migrate` after updating `crudadmin/website`, the static content gets the `content` column.
