@@ -120,6 +120,10 @@ The stateless editor signs the administrator in with a Sanctum token, so the api
 `personal_access_tokens` table. Run `php artisan migrate`; without it the editor link ends in
 an error instead of opening the website.
 
+The token is valid for 30 days, then the website forgets it and the editor is opened from the administration again. Change
+it with `token_days` of `frontend_editor`, `null` keeps tokens without an expiration. Opening the editor removes tokens older
+than that, also those created before they had an expiration.
+
 The **Editor mode** dropdown of the administration then offers **Webový editor**, which opens
 `{WEB_URL}/?admin_token=…` in a new tab.
 
