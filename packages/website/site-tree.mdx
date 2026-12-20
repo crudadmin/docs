@@ -30,6 +30,7 @@ Administrators without it only add, rename and sort items where the structure al
 | Group link | A group which is also a link |
 | Url | A link to any url |
 | Model | A record of an admin model |
+| Page of the website | A page of a separate frontend, by the name of its route. Available with the [stateless frontend editor](/packages/website/frontend-editor) |
 
 Names and urls are translatable when localization is enabled.
 
@@ -84,3 +85,36 @@ Each item has:
 | `isGroup()`, `isModel()`, `isUrl()` | Type of the item |
 | `getRow()` | The model record of a model item |
 | `setApiResponse()` | Limits the item to `name`, `type`, `model`, `key`, `treeAction` and `apiTree`, the children, for separate frontends |
+
+## Separate frontends (Nuxt)
+
+With `@crudadmin/website` the key of an item is the name of a route. Parameters of a dynamic page follow after colons:
+
+| Key | Route |
+| --- | --- |
+| `contact` | `{ name: 'contact' }` |
+| `services-slug:veneers` | `{ name: 'services-slug', params: { slug: 'veneers' } }` |
+
+```vue
+<template>
+    <SiteTreeItem v-for="item in menu" :key="item.id" :item="item">
+        <NuxtLink :to="item.to">{{ item.name }}</NuxtLink>
+    </SiteTreeItem>
+</template>
+
+<script setup>
+const menu = useSiteTree('main-menu');
+</script>
+```
+
+In the edit mode every `<SiteTreeItem>` has a pencil to rename the item and to show or hide it. Hidden items are visible only to administrators in the edit mode.
+
+Place `<SiteTreeNewItem :parent="group" />` after the items of a group to let administrators add a link or a subgroup to its end. It offers only the types the group accepts and follows its lock. Pages of static routes are listed automatically, add the pages of dynamic routes in a plugin:
+
+```js app/plugins/sitePages.client.js
+export default defineNuxtPlugin((nuxtApp) => {
+    nuxtApp.hook('crudadmin:website:pages', (keys) => {
+        keys.push('services-slug:veneers');
+    });
+});
+```
