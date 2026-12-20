@@ -205,7 +205,7 @@ with more texts or images inside, like a card, keeps a pencil on each of them.
 
 The values come with the [bootstrap request](#one-bootstrap-request), other frontends read them from `GET admin/api/frontend-editor/static-content?language=sk`. They are saved
 through `admin/api/frontend-editor/static-content/{link,image,content}` with the editor token. Run
-`php artisan admin:migrate` after updating `crudadmin/website`, the static content gets the columns `content` and `metadata`.
+`php artisan admin:migrate` after updating `crudadmin/website`, the static content gets the column `content` and chosen parts of images have the table `image_crops`.
 
 #### Cropping and resizing images
 
@@ -217,7 +217,7 @@ website can be cropped too, it is uploaded then.
 The image is prepared when it is saved: the server crops it, makes it as big as the website needs (the size of the
 element for screens with two pixels per point and windows up to 1920 px wide, at most 2560 px) and stores it in the
 directory `dynamic` of resized images. `uploadable()` returns this version, a changed crop gets a new `?v=`. The original stays, the
-dialog always opens it with the saved crop. The column `metadata` keeps the crop in fractions (0 - 1) of the
+dialog always opens it with the saved crop. The table `image_crops` keeps the crop in fractions (0 - 1) of the
 original, so a prepared image missing after clearing of the resized images is created again.
 
 SVG and GIF images are shown as they were uploaded. Images uploaded before the update are prepared when they are saved again.
@@ -290,6 +290,49 @@ class Article extends AdminModel
     protected $editableOnWebsite = ['title', 'content', 'image'];
 }
 ```
+
+#### Sizes of images
+
+A template chooses the size of an image of an admin model, as `$article->image->resize(370, 270)` does it in Blade. The api sends
+the address of the original (`$article->image->url`):
+
+```vue
+<img data-editable="image" :src="resize(article.image, 370, 270)" :alt="article.title">
+<img data-editable="image" v-bind="resizable(article.image, 1170, 520)" :alt="article.title">
+```
+
+| Function | Returns |
+| --- | --- |
+| `resize(url, 370, 270)` | the image cropped to the size |
+| `resize(url, 800)`, `resize(url, null, 600)` | the image by its width or height, the ratio stays |
+| `resizable(url, 370, 270)` | `{ src, srcset }`, also for screens with two pixels per point |
+
+An image is cropped from its middle. In the edit mode a click on it opens the same dialog as of `uploadable()`, where the
+administrator chooses the visible part. It is saved for the ratio of the image in the template, so a thumbnail and a detail have
+their own ones. `resize()` of PHP uses it too. The chosen parts are in the table `image_crops`, resized images may be deleted
+anytime, they are created again with them.
+
+The server creates only sizes which are in the templates, so nobody fills the disk with other ones. Write them as numbers
+(`370 * 2` works too). Sizes in variables are named in `nuxt.config.ts`:
+
+```ts nuxt.config.ts
+crudadminWebsite: {
+    imageSizes: [[370, 270], [800], [null, 600]],
+},
+```
+
+or by the field of the model, for a website which is not built with Nuxt:
+
+```php
+'image' => 'name:Image|type:file|image|imageSizes:370x270,800,x600',
+```
+
+The Nuxt layer serves the list at `/_crudadmin/images`. `php artisan admin:update` saves it into
+`bootstrap/cache/admin-images.json`, without the file the first image which needs it does. After a new version of the website
+the list is loaded again with the first unknown size, at most once a minute. It needs `frontend_editor.url` (`WEB_URL`).
+
+Run `php artisan admin:migrate` after updating `crudadmin/website`. Private files, SVG and files on a remote storage are not
+resized by the template, the functions return their address unchanged.
 
 #### Adding rows
 

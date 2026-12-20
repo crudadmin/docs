@@ -109,6 +109,19 @@ To make all file fields of a model private, use [`$privateUploads`](/admin/model
 
 `resize:600,400` crops to exactly 600×400, `resize:600` keeps the ratio by width, `resize:null,400` by height. A `multiple` field returns the list of resized URLs.
 
+## Image sizes of a separate frontend
+{/* feature: field.image-sizes */}
+
+`imageSizes` allows a separate frontend to resize the image by the path of its address. Websites on Nuxt do not need it, their
+sizes are found in the templates, see [Sizes of images](/packages/website/frontend-editor#sizes-of-images).
+
+```php
+'photo' => 'name:Photo|image|imageSizes:370x270,800,x600',
+```
+
+`370x270` crops the image, `800` keeps the ratio by width and `x600` by height. Doubled sizes for screens with two pixels per
+point are allowed too.
+
 ## Uploader
 {/* feature: field-type.uploader, field.uploader-upload */}
 
