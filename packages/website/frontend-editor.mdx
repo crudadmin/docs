@@ -291,6 +291,30 @@ class Article extends AdminModel
 }
 ```
 
+#### Components in edited texts
+
+Shortcodes of `snippets` with a `text` ([text editor](/admin/configuration#text-editor)) are drawn as a plain box. A website draws its own
+component, so the page looks the same while the text is edited:
+
+```js app/plugins/textEditor.client.js
+export default defineNuxtPlugin((nuxtApp) => {
+    nuxtApp.hook('crudadmin:website:text-editor', (options) => {
+        options.renderSnippet = ({ code, text, button }) => {
+            const dom = document.createElement('aside');
+
+            dom.className = 'callout';
+            dom.innerHTML = '<p></p>';
+
+            // content is the element with the edited text, destroy() is optional
+            return { dom, content: dom.firstChild, destroy: () => {} };
+        };
+    });
+});
+```
+
+`options.formatText` (`{ load(html), save(html) }`) changes the HTML only while it is edited, e.g. non-breaking spaces the website adds to its
+texts.
+
 #### Sizes of images
 
 A template chooses the size of an image of an admin model, as `$article->image->resize(370, 270)` does it in Blade. The api sends
@@ -345,9 +369,20 @@ row, visitors get nothing:
 ```
 
 The box is shown only while the administrator may add a row: the model is `$insertable`, its `$maximum` is not reached and
-the administrator has the `insert` permission. Its label is `buttons.create` of the model settings. Child models without a
-page of their own are not supported. The box takes the whole width of a grid or
+the administrator has the `insert` permission. Its label is `buttons.create` of the model settings. The box takes the whole width of a grid or
 a wrapped flexbox. In a list wrap it in an element with `tag="li"`.
+
+`inline` shows a small button instead of the box, the same as `<SiteTreeNewItem>` has, e.g. in a menu made from the rows:
+
+```vue
+<EditableNewRow table="articles" inline />
+```
+
+A child model needs `protected $standalone = true;`, its form is opened without the parent. A new row gets the parent by `parent`:
+
+```vue
+<EditableNewRow table="articles_blocks" :parent="['articles', article.id]" />
+```
 
 A request with the token reaches only these fields of rows the administrator sees in the module. Everything else sent with
 it, also models nested in the form by `$inParent`, is ignored.

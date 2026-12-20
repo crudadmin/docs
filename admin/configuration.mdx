@@ -546,6 +546,7 @@ An editor has these keys, all optional:
 | `tools` | A profile, `full` (default), `simple` (bold, italic, link, lists) or `inline` (bold, italic, link), or a list of tools: `undo`, `redo`, `heading`, `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `removeFormat`, `link`, `bulletList`, `orderedList`, `blockquote`, `align`, `image`, `table`, `horizontalRule`, `codeBlock`, `source`. |
 | `height` | Pixels or a CSS length. Editors of the administration are 250px high without it. |
 | `options` | Options of the driver itself: the CKEditor 4 configuration, or the options of the Tiptap `Editor`. |
+| `snippets` | `[['label' => 'Contact form', 'value' => '[[contact]]']]`, texts offered in the toolbar, e.g. shortcodes the website replaces by a component. A picked one is inserted as a paragraph. With `text` (and `button`, a label) the shortcodes `[[contact]]` and `[[contact: Own text]]` are drawn as a box whose text is edited inside, the saved HTML keeps the shortcode. `tiptap` only. |
 
 The editors `full`, `simple` and `inline` always exist, an editor of the same name in `editors` replaces them.
 `ckeditor4` is a lighter choice for existing content: the `full` tools keep its `config.js`. `tiptap` is an MIT
