@@ -7,7 +7,7 @@ icon: "arrow-right-left"
 
 ## Upgrade commands
 
-- The `admin:upgrade` command and its steps (`admin:upgrade:config`, `:settings`, `:fields`, `:icons`, `:navigation`, `:dates`, `:methods`) rewrite source files. The step `admin:upgrade:cache` only reports closures in config files and `env()` outside them, which have to be changed by hand; it fails while any is left. The last step, `admin:upgrade:access`, reports `filterRowsByColumns()` methods which have to be replaced by [a rule of the tenant model](#the-tenant-rule-replaces-filterrowsbycolumns) and lists `scopeAdminRows()` methods reading the logged administrator for a review, see [access rules of models](#access-rules-moved-to-scopeadminaccess); it never fails. Run them in a local working tree and commit the result; in the `production` environment they refuse to run unless `--force` is passed. `admin:upgrade --force` forwards the option to every step.
+- The `admin:upgrade` command and its steps (`admin:upgrade:config`, `:settings`, `:fields`, `:account`, `:icons`, `:navigation`, `:dates`, `:methods`) rewrite source files. The step `admin:upgrade:cache` only reports closures in config files and `env()` outside them, which have to be changed by hand; it fails while any is left. The last step, `admin:upgrade:access`, reports `filterRowsByColumns()` methods which have to be replaced by [a rule of the tenant model](#the-tenant-rule-replaces-filterrowsbycolumns) and lists `scopeAdminRows()` methods reading the logged administrator for a review, see [access rules of models](#access-rules-moved-to-scopeadminaccess); it never fails. Run them in a local working tree and commit the result; in the `production` environment they refuse to run unless `--force` is passed. `admin:upgrade --force` forwards the option to every step.
 
 ## Modals and toasts moved to @crudadmin/helpers
 
@@ -858,3 +858,10 @@ The models set is keyed by class name and ordered by the administration, not by 
 
 - Every administrator can edit their own account through **Upraviť účet** in the user menu, also without any permission to the administrators module. Only `username`, `email`, `phone`, `password` and one image field (`avatar`, `photo` or `image`) which the auth model has are offered; changing the email or the password requires the current password. See [editing the own account](/admin/model/permissions#editing-the-own-account).
 - A project which must not allow it returns `false` from `canEditOwnAccount()` on the auth model, or limits the columns with `getAccountFields()`. Custom routes or methods named `account` / `getAccountFields()` on the auth model may collide.
+
+## Invitation of administrators
+
+- The default administrator model has an optional password, the `SendInvitation` button and `form.actions` turned on: an administrator created without a password sets it by the link from the invitation e-mail. See [inviting an administrator](/admin/model/permissions#inviting-an-administrator).
+- `php artisan admin:upgrade:account` rewrites the published model (`app/Models/Admin.php`): the password required for a new record becomes optional with a tooltip, and `SendInvitation` is added to `$buttons`. A password defined in another way is kept. Add `'form.actions' => true` to the settings by hand to have the button in the header of an opened administrator too.
+- Run `php artisan admin:migrate` afterwards, the `password` column becomes nullable. Own code reading the password hash of administrators has to handle `null`.
+- Methods named `sendInvitation()`, `sendInvitationNotification()`, `getInvitationExpirationDays()`, `getInvitationPasswordRules()` or `findByInvitationToken()` on the auth model may collide.

@@ -335,6 +335,46 @@ public function canEditOwnAccount()
 }
 ```
 
+### Inviting an administrator
+{/* feature: model.sendInvitation() */}
+
+An administrator can be created without a password. The button **Odoslať pozvánku** (`SendInvitation`) e-mails them a link, where they set their own password and are signed in. From then on they sign in with it.
+
+```php app/Models/Admin.php
+use Admin\Admin\Buttons\SendInvitation;
+
+protected $buttons = [
+    SendInvitation::class,
+];
+
+// The button also in the Akcia menu of an opened administrator
+protected $settings = [
+    'form.actions' => true,
+];
+```
+
+- The `password` field must not be `required`, so its column is nullable: `'password' => 'name:Heslo|type:password|confirmed|min:4|max:40'`. An account without a password can not sign in.
+- The link is valid for 7 days and works once. It stops working when the password is set or the e-mail is changed, and for an account which is not active.
+- An account which already has a password can be invited too, the original password works until a new one is set.
+- The button needs the `update` permission to the administrators and is not offered on the own account. It is disabled without an e-mail and for an inactive account. The `log` mail driver refuses to send.
+- `min` and `max` of the `password` field are applied to the chosen password.
+
+Change the validity or the e-mail on the auth model, or call `$admin->sendInvitation()` from your own code:
+
+```php app/Models/Admin.php
+protected function getInvitationExpirationDays()
+{
+    return 14;
+}
+
+protected function sendInvitationNotification($token, $days)
+{
+    $this->notify(new MyInvitation($token, $days));
+}
+```
+
+The link of an own notification is `admin_action('Auth\InvitationController@showInvitationForm', $token)`.
+
 ### Restricting administrators to a tenant
 {/* feature: model.accessInheritance */}
 
