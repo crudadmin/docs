@@ -273,6 +273,9 @@ it opens the crop of that image. A row without `data-editable` opens its form. T
 The last two are shown only when the model has `$editableOnWebsite`, supports them (`$publishable`, `$deletable`,
 `$minimum`, `isDeletable()`) and the administrator has the permission.
 
+A section with nothing to change but its texts needs no icon, `editableRow('blocks', block.id, { icon: false })` leaves
+it out and keeps the fields edited in place.
+
 | Type of the field | Edited in place as |
 | --- | --- |
 | `string`, `text`, `integer`, `decimal` | plain text |
@@ -293,6 +296,8 @@ class Article extends AdminModel
     protected $editableOnWebsite = ['title', 'content', 'image'];
 }
 ```
+
+Whole sections are added, moved and hidden with [page blocks](/packages/website/blocks).
 
 #### Components in edited texts
 

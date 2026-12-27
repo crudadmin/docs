@@ -1,0 +1,210 @@
+---
+title: "Page blocks"
+description: "Pages of a Nuxt website put together from blocks right on the website, with blocks made of Vue components."
+icon: "blocks"
+---
+{/* feature: config.blocks */}
+
+Administrators put pages together on the website: in the [edit mode](/packages/website/frontend-editor) every block has a dot at its left
+corner and a **+** between the blocks opens the library with live previews. There is no table of blocks in the administration, a page has a tab
+with their list: they are sorted by dragging, hidden and deleted there with the same buttons as records, and the pencil opens the block on the website.
+
+| Where a block comes from | Values |
+| --- | --- |
+| A Vue component in `app/blocks` of the website | declared in the component, saved as JSON in the block |
+| A type of the block model of your project | fields and child rows of the model |
+| A section written in the template of a page | none, it is only moved and hidden |
+
+## Installation
+
+The website needs the [stateless editor](/packages/website/frontend-editor#separate-frontend) and `@crudadmin/website`.
+
+```php config/admin.php
+'blocks' => [
+    'enabled' => true,
+],
+```
+
+```php routes/api.php
+use AdminWebsite\Blocks\Blocks;
+
+Blocks::routes();
+```
+
+Run `php artisan admin:migrate`. The list of the components is read from `/_crudadmin/blocks` of the website
+(`admin.frontend_editor.url`, or `blocks.website_url`) by `php artisan admin:update`, and again when an unknown type is used.
+
+## Blocks from Vue components
+
+A file in `app/blocks` is a block, nothing else is registered. `defineBlock()` declares its fields and returns their values:
+
+```vue app/blocks/TeamCards.vue
+<template>
+    <section :class="`team --${block.tone}`">
+        <h2 data-editable="title">{{ block.title }}</h2>
+        <article
+            v-for="person in block.people"
+            :key="person.id"
+            v-bind="editableItem('people', person)">
+            <img data-editable="photo" :src="resize(person.photo, 320, 320)" alt="">
+            <h3 data-editable="name">{{ person.name }}</h3>
+        </article>
+    </section>
+</template>
+
+<script setup>
+const block = defineBlock({
+    name: 'Tím',
+    icon: 'cards',
+    description: 'Ľudia s fotkou vedľa seba',
+    fields: {
+        title: { type: 'text', name: 'Titulok' },
+        people: {
+            type: 'items',
+            name: 'Ľudia',
+            fields: {
+                photo: { type: 'image', name: 'Fotka' },
+                name: { type: 'text', name: 'Meno' },
+            },
+        },
+        tone: { type: 'select', name: 'Pozadie', options: { white: 'Biele', paper: 'Papierové' }, default: 'white' },
+    },
+    example: { title: 'Náš tím', people: [{ name: 'Jana' }, { name: 'Peter' }] },
+});
+</script>
+```
+
+- The component has one root element. `data-editable` makes a text or an image editable in place, inside of a list with `editableItem()`.
+- The definition is read while the website is built. It holds only plain values, no variables or imports of the component.
+- `example` fills a new block and its preview in the library.
+- The type is the name of the file, `TeamCards.vue` is `team-cards`. A renamed file is another type, blocks of the former one are not shown.
+
+| Field | Value |
+| --- | --- |
+| `text`, `textarea` | a text |
+| `rich` | HTML, `editor` is a named editor of [`text_editor`](/admin/configuration#text-editor) |
+| `image`, `file` | the url or `null` |
+| `link` | `{ label, url }` |
+| `select` | a key of `options` |
+| `checkbox`, `number` | a boolean, a number |
+| `items` | a list of objects with an `id`, by its own `fields` |
+
+Every field takes `name`, `help`, `default` and `if`, e.g. `if: { tone: 'dark' }` shows the field only with that value. Texts and links are saved per
+language, an empty translation shows the default language. `locale: true` or `false` changes it.
+
+## Pages written in the website
+
+Wrap the sections of a page into named slots of a zone:
+
+```vue app/pages/index.vue
+<WebsiteBlocks zone="home">
+    <template #hero><HomeHero /></template>
+    <template #faq><FaqSection /></template>
+</WebsiteBlocks>
+```
+
+Administrators move and hide the sections and add blocks between them. Their content stays in the template. Every slot has one root element, a
+condition (`v-if`) belongs inside of the slot. A renamed zone or slot loses its saved position.
+
+Until the first change the zone has no rows and the page asks the api for nothing.
+
+## Pages of an admin model
+
+```php app/Models/Article.php
+use AdminWebsite\Blocks\Concerns\HasBlocks;
+
+class Article extends AdminModel
+{
+    use HasBlocks;
+
+    public function fields()
+    {
+        return [
+            'name' => 'name:Názov|required',
+            $this->blocksTab(),
+        ];
+    }
+
+    // Address of the page on the website
+    public function getBlocksPath()
+    {
+        return '/clanky/'.$this->slug;
+    }
+}
+```
+
+Send `$article->blocksToWebsite()` with the page and draw it:
+
+```vue
+<WebsiteBlocks :place="`articles:${article.id}`" :blocks="article.blocks" />
+```
+
+## Own block model
+
+Blocks may keep their values in columns and child rows of your model. Use the trait `IsBlock`, add `...$this->blockFields()` to `fields()` and set
+the model as `blocks.model` in `config/admin.php`:
+
+```php app/Models/ContentBlock.php
+use AdminWebsite\Blocks\Concerns\IsBlock;
+
+class ContentBlock extends AdminModel
+{
+    use IsBlock;
+
+    protected $belongsToModel = [Article::class];
+
+    protected $editableOnWebsite = true;
+
+    public static function blockTypes(): array
+    {
+        return [
+            'cards' => [
+                'name' => _('Karty'),
+                'icon' => 'cards',
+                'description' => _('Karty vedľa seba'),
+                'fields' => ['title', 'button_url' => ['if' => ['button_action' => 'url']]],
+                'items' => ContentBlocksItem::class,
+                'example' => ['title' => _('Titulok'), 'items' => [['title' => _('Karta')]]],
+            ],
+        ];
+    }
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `fields` | keys of the fields shown in the settings of the block |
+| `items` | child model with the items of the list |
+| `presets` | more items of the library for one type, with own values |
+| `zones` | `false` when the type works only on pages of an admin model |
+| `insertable` | `false` hides the type from the library |
+
+The website draws these types in the default slot. `toWebsite()` of the model returns what they need:
+
+```vue
+<WebsiteBlocks :place="…" :blocks="…" v-slot="{ block, attributes }">
+    <ContentBlock v-bind="attributes" :block="block" />
+</WebsiteBlocks>
+```
+
+## Editing
+
+- A click on the dot opens the settings, its menu moves, duplicates, hides and deletes the block. The dot can be dragged.
+- **Upraviť bloky** in the menu opens a list of all blocks at the side of the page. They are sorted there by dragging or by the arrow keys on the
+  handle, hidden, deleted and set, and new ones are added between them. A click on a row shows its block on the page.
+- A new block is hidden until it is published. Other changes are live at once, a notice takes back the last one for 10 seconds.
+- **Uložiť ako zdieľaný blok** puts the block into the library. It is one block on all pages, the settings tell on how many. **Upraviť len tu**
+  replaces it by an own copy.
+
+The administrator needs the permissions of the block model: `read`, `insert`, `update`, `publishable` and `delete`.
+
+## AI agents
+
+With `crudadmin/api` and its [MCP server](/packages/api/extending) the blocks have own tools, with the same validation and permissions:
+
+| Tool | |
+| --- | --- |
+| `list_block_types` | types with their fields, options and examples, shared blocks and zones |
+| `list_blocks` | blocks of a page with their values |
+| `add_block`, `update_block` | a new block (hidden until it is published), changed values |
+| `arrange_block` | move, publish, hide, duplicate, delete, restore, share, detach |
