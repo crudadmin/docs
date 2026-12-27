@@ -276,6 +276,9 @@ The last two are shown only when the model has `$editableOnWebsite`, supports th
 A section with nothing to change but its texts needs no icon, `editableRow('blocks', block.id, { icon: false })` leaves
 it out and keeps the fields edited in place.
 
+A row with more to change than its fields on the page, e.g. a slider of two photos, opens its form by a click on the icon
+with `editableRow('cases', item.id, { form: true })`. Its fields are still edited by a click on them.
+
 | Type of the field | Edited in place as |
 | --- | --- |
 | `string`, `text`, `integer`, `decimal` | plain text |
