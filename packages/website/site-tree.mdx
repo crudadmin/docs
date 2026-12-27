@@ -109,7 +109,7 @@ const menu = useSiteTree('main-menu');
 
 In the edit mode every `<SiteTreeItem>` has a pencil. Hover over the pencil, or click it, to open a menu: rename the item, edit the [meta tags](/packages/website/seo#separate-frontends-nuxt) of its page, show or hide it, or delete it with everything under it after a confirmation. Deleting requires the `delete` permission, groups of the first level are deleted only in the administration. Hidden items are visible only to administrators in the edit mode.
 
-Place `<SiteTreeNewItem :parent="group" />` after the items of a group to let administrators add a link or a subgroup to its end. It offers only the types the group accepts and follows its lock. Pages of static routes are listed automatically, add the pages of dynamic routes in a plugin:
+Place `<SiteTreeNewItem :parent="group" />` after the items of a group to let administrators add a link or a subgroup to its end. It offers only the types the group accepts and follows its lock. With the [pages](/packages/website/pages) enabled a new page is created right with its item. Pages of static routes are listed automatically, add the pages of dynamic routes in a plugin:
 
 ```js app/plugins/sitePages.js
 export default defineNuxtPlugin((nuxtApp) => {

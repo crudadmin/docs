@@ -1,0 +1,122 @@
+---
+title: "Pages"
+description: "Administrators add new pages to a Nuxt website, with an address of their own and content made of blocks."
+icon: "file-plus"
+---
+{/* feature: config.pages */}
+
+Administrators create a page like `/summer-offer` by themselves and put it together from [blocks](/packages/website/blocks). A new page is hidden:
+visitors get a 404 until it is published, administrators signed in on the website see it already.
+
+## Installation
+
+The pages need the [page blocks](/packages/website/blocks#installation).
+
+```php config/admin.php
+'pages' => [
+    'enabled' => true,
+],
+```
+
+```php routes/api.php
+use AdminWebsite\Pages\Pages;
+
+Pages::routes();
+```
+
+Run `php artisan admin:migrate`. All pages are drawn by one dynamic route of the website:
+
+```vue app/pages/[slug].vue
+<template>
+    <main v-if="content">
+        <h1 v-if="content.page.header_visible">{{ content.page.name }}</h1>
+        <WebsiteBlocks
+            :place="`${content.page.table}:${content.page.id}`"
+            :blocks="content.blocks" />
+    </main>
+</template>
+
+<script setup>
+const { slug } = useRoute().params;
+const content = await useWebsitePage(slug);
+
+if (!content.value) {
+    throw createError({ statusCode: 404, fatal: true });
+}
+
+useMeta(`slug:${slug}`, () => content.value?.page.seo ?? {});
+</script>
+```
+
+A page with a file of its own always wins over `[slug].vue`. A file with another parameter changes the name of the route, set it as `pages.route`
+in `config/admin.php` and use it in the key of `useMeta()`.
+
+## Adding a page
+
+| Where | |
+| --- | --- |
+| The switch of the edit mode | **Nová stránka**, on a page of the module also its settings, hiding and deleting |
+| **+** in a menu of the [site tree](/packages/website/site-tree) | **Vytvoriť novú podstránku** creates the page together with the item |
+| The module **Stránky** in the administration | the form of a new row |
+
+- The address has one segment of lowercase letters, numbers and dashes, the same in all languages. An empty one is made from the name.
+- An address is refused when another page of the module uses it, or when the website answers there: a page written in it or a redirect.
+- Blocks added to a hidden page are published with it. Later ones are hidden until they are published, as on any other page.
+- An item of the menu leading to a hidden or deleted page is shown only to administrators in the edit mode. **Zverejniť aj so stránkou** in the
+  menu of the item publishes the page too. Hiding the item leaves the page published.
+- A changed address is changed in the menu and in the SEO module too. The former address is not redirected.
+
+The administrator needs the permissions of the page model: `insert`, `update`, `publishable` and `delete`.
+
+## Own page model
+
+Use the trait `IsPage` to add fields, e.g. a header of your project, and set the model as `pages.model`:
+
+```php app/Models/Page.php
+use Admin\Fields\Group;
+use AdminWebsite\Pages\Concerns\IsPage;
+
+class Page extends AdminModel
+{
+    use IsPage;
+
+    protected $name = 'Stránky';
+
+    // Tab with the meta tags
+    protected $seo = true;
+
+    // Fields edited directly on the website
+    protected $editableOnWebsite = true;
+
+    public function fields()
+    {
+        return [
+            'Stránka' => Group::fields([
+                ...$this->pageFields(),
+                'image' => 'name:Obrázok|image',
+            ]),
+            $this->blocksTab(),
+        ];
+    }
+
+    // Sent to the website besides the page and its blocks
+    public function toWebsite()
+    {
+        return ['image' => $this->image?->url];
+    }
+}
+```
+
+`useWebsitePage()` returns `{ page, blocks }` with everything from `toWebsite()`:
+
+| Key of `page` | |
+| --- | --- |
+| `id`, `table` | the row, for `<WebsiteBlocks>` and `editableRow()` |
+| `slug`, `name` | the address and the name in the language of the website |
+| `hidden` | `true` for a page only administrators see |
+| `header_visible` | the switch **Zobraziť hlavičku** of the form |
+| `seo` | `title`, `description`, `keywords`, `canonical`, `image` for `useMeta()` |
+
+## AI agents
+
+With `crudadmin/api` the tool `create_page` adds a page and returns its `place` for the [tools of blocks](/packages/website/blocks#ai-agents).

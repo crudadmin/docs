@@ -133,6 +133,8 @@ class Article extends AdminModel
 }
 ```
 
+Pages without a module of their own, created by administrators on the website, are a [ready module](/packages/website/pages).
+
 Send `$article->blocksToWebsite()` with the page and draw it:
 
 ```vue
@@ -192,7 +194,7 @@ The website draws these types in the default slot. `toWebsite()` of the model re
 - A click on the dot opens the settings, its menu moves, duplicates, hides and deletes the block. The dot can be dragged.
 - **Upraviť bloky** in the menu opens a list of all blocks at the side of the page. They are sorted there by dragging or by the arrow keys on the
   handle, hidden, deleted and set, and new ones are added between them. A click on a row shows its block on the page.
-- A new block is hidden until it is published. Other changes are live at once, a notice takes back the last one for 10 seconds.
+- A new block is hidden until it is published, on a [page](/packages/website/pages) which is hidden itself it is published with the page. Other changes are live at once, a notice takes back the last one for 10 seconds.
 - **Uložiť ako zdieľaný blok** puts the block into the library. It is one block on all pages, the settings tell on how many. **Upraviť len tu**
   replaces it by an own copy.
 

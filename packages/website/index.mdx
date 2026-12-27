@@ -10,6 +10,7 @@ icon: "globe"
 | --- | --- |
 | [Frontend editor](/packages/website/frontend-editor) | Administrators edit texts, images, files and links directly on the website |
 | [Page blocks](/packages/website/blocks) | Pages of a Nuxt website put together from blocks on the website, with blocks made of Vue components |
+| [Pages](/packages/website/pages) | New pages added to a Nuxt website by administrators |
 | [Scripts and translations](/packages/website/scripts) | Gettext in JavaScript, `action()` urls of Laravel routes and obfuscated e-mails |
 | [Localized urls](/admin/model/localization#localized-routes-and-urls) | Language prefixes in urls, e.g. `/en/articles`, and switching the language |
 | [SEO](/packages/website/seo) | Meta tag fields of models, SEO of routes and rendering of meta tags |
@@ -36,7 +37,7 @@ php artisan admin:update
 php artisan vendor:publish --tag=admin_website.assets
 ```
 
-Run `php artisan admin:migrate` after you enable the frontend editor, the SEO of routes, the site tree or the page blocks. They create their own admin models.
+Run `php artisan admin:migrate` after you enable the frontend editor, the SEO of routes, the site tree, the page blocks or the pages. They create their own admin models.
 
 ## Configuration
 
@@ -60,6 +61,13 @@ The options live in `config/admin.php`. The package provides their defaults.
 'blocks' => [
     'enabled' => false,
     'model' => null,
+],
+
+// Pages added by administrators, made of blocks
+'pages' => [
+    'enabled' => false,
+    'model' => null,
+    'route' => 'slug',
 ],
 
 'localization' => [

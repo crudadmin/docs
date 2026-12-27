@@ -176,6 +176,7 @@
               "packages/website/index",
               "packages/website/frontend-editor",
               "packages/website/blocks",
+              "packages/website/pages",
               "packages/website/scripts",
               "packages/website/seo",
               "packages/website/site-tree"
