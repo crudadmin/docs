@@ -9,7 +9,7 @@ The other application signs in with the `crudadmin` driver of [crudadmin/sociali
 
 ## Configuration
 
-Register every application which may sign in. The key is its client id, `name` is shown on the login screen.
+Register every application which may sign in. The key is its client id.
 
 ```php config/admin_helpers.php
 'auth' => [
@@ -17,11 +17,23 @@ Register every application which may sign in. The key is its client id, `name` i
         'apps' => [
             'warehouse-app' => [
                 'name' => 'Warehouse',
+                'secret' => env('OAUTH_WAREHOUSE_SECRET'),
+                'redirect_uris' => [
+                    'https://warehouse.example.com/socialite/crudadmin/callback',
+                ],
             ],
         ],
     ],
 ],
 ```
+
+| Key | Description |
+| --- | --- |
+| `name` | Shown to the administrator on the consent screen |
+| `secret` | Required. Shared with the application, which sends it as `client_secret`. Use a long random value, e.g. `php -r "echo bin2hex(random_bytes(32));"`, and keep it in `.env` |
+| `redirect_uris` | Required. Addresses the administrator may be sent back to. `redirect_uri` must match one of them exactly, including the scheme, the path and the trailing slash |
+
+An application without `secret` or `redirect_uris` is refused with `403`.
 
 Register the routes in a routes file with the `web` middleware, because the administrator signs in with the admin session. Exclude `admin/oauth/token` from CSRF verification, the other application calls it from its server.
 
@@ -33,6 +45,14 @@ AdminAuth::oauth();
 
 | Step | Route | Description |
 | --- | --- | --- |
-| 1 | `GET admin/oauth/authorize?client_id=&redirect_uri=&state=` | Unknown clients answer `403`. The administration asks the administrator to grant access to the application and to sign in again. |
-| 2 | `GET admin/oauth/authorize/redirect` | Redirects back to `redirect_uri` with `code` and `state`. The code is valid for 15 minutes. |
-| 3 | `POST admin/oauth/token` with `client_id` and `code` | Returns `access_token` and `provider`, the table of the administrator model |
+| 1 | `GET admin/oauth/authorize?client_id=&redirect_uri=&state=` | Unknown clients and unregistered addresses answer `403`. The administration asks the administrator to grant access to the application and to sign in again. |
+| 2 | `GET admin/oauth/authorize/redirect` | Redirects back to `redirect_uri` with `code` and `state`. Answers `403` in another browser than the one of step 1, or without a new sign in. The request is valid for 15 minutes. |
+| 3 | `POST admin/oauth/token` with `client_id`, `client_secret`, `code` and `redirect_uri` | Returns `access_token` and `provider`, the table of the administrator model. The code is valid for 5 minutes, only once, and only for the application and the address it was issued for. |
+
+An administrator with a login verification (SMS, e-mail or authenticator) has to finish it before step 2.
+
+<Warning>
+The access token has every ability of the administrator and does not expire, unless `sanctum.expiration` is set. Register only applications you trust.
+</Warning>
+
+Pending requests and codes are stored in the cache. All servers of the application must share one cache store.
