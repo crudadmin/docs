@@ -186,7 +186,9 @@ SEO::getDescription();
 ### Editing slugs in the administration
 {/* feature: model.slugUnique */}
 
-Models with `$seo` show the slug in the SEO tab together with the **Automatic url** checkbox (`slug_dynamic`). When it is unchecked, the manually entered slug is kept even when the name changes.
+Models with `$seo` show the slug in the SEO tab. It is readonly while it is generated automatically. Unlock it by a double click on the input, or by the link **Edit manually** shown on its hover. The manually entered slug is kept even when the name changes.
+
+The link **Generate automatically** returns to the generated slug, and so does an input left empty or without a change. The state is stored in the hidden field `slug_dynamic`.
 
 The slug field is validated as unique across records which are not deleted (`unique_json` for localized slugs). Disable the rule when slugs may repeat:
 

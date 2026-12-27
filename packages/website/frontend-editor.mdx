@@ -279,6 +279,9 @@ it out and keeps the fields edited in place.
 A row with more to change than its fields on the page, e.g. a slider of two photos, opens its form by a click on the icon
 with `editableRow('cases', item.id, { form: true })`. Its fields are still edited by a click on them.
 
+Rows inside of each other with their icons at one place, e.g. a page and its header, share one icon with dots. Its menu has
+**Upraviť: module** for each of them, opening the form of the row.
+
 | Type of the field | Edited in place as |
 | --- | --- |
 | `string`, `text`, `integer`, `decimal` | plain text |
@@ -394,6 +397,9 @@ A child model needs `protected $standalone = true;`, its form is opened without 
 ```vue
 <EditableNewRow table="articles_blocks" :parent="['articles', article.id]" />
 ```
+
+A model which is not a child, but has a `belongsToMany` field of the parent table, gets the parent filled into that field. A shared
+question added on a page is so assigned to the page.
 
 A request with the token reaches only these fields of rows the administrator sees in the module. Everything else sent with
 it, also models nested in the form by `$inParent`, is ignored.
