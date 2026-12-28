@@ -482,6 +482,7 @@ protected $belongsToModel = [
 - A school administrator sees the stages of the courses of their school. Stages of other schools are not returned, a course of another school passed as the parent is [refused](#child-modules-and-their-parents).
 - A parent without access rules (`CoursesType`) is ignored. A record assigned to none of the parents which lead to it (a global stage of a course type) is hidden. A model with no such parent at all is not filtered.
 - A model which is its own parent, or a cycle of parents, is not followed again, and the path ends after 10 models.
+- A child model of a package follows the project model replacing its parent (a class extending the package model over the same table), also when `$belongsToModel` names the class of the package.
 - A field with `inheritAccess` pointing straight to the tenant filters by one column of the module itself. Add one to a large table queried often, the parents are then only an additional check.
 
 ### Protection against a removed rule
