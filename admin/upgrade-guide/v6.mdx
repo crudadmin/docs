@@ -492,6 +492,7 @@ CrudAdmin runs on [Laravel Octane](/admin/octane) and in queue workers. Before e
 - The form group component is registered as `FormGroup` instead of `form-group`; update custom code that resolved it by that name.
 - License server callbacks no longer run with the component instance as `this`. They get an object with the same state and methods, but without `$`-prefixed instance properties.
 - Custom components loaded from `resources/views/admin/components` keep using the Options API (`export default { ... }`); `<script setup>` is not supported there.
+- Text, textarea and password fields of the form read their value on the `input` event instead of `keyup` and `change`. A script writing into such an input from outside has to dispatch `input`, e.g. `input.dispatchEvent(new Event('input', { bubbles: true }))`.
 
 ## Removed $localization
 
