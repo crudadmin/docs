@@ -67,6 +67,7 @@
                 ]
               },
               "admin/model/permissions",
+              "admin/model/workspaces",
               "admin/model/listing",
               "admin/model/settings",
               "admin/model/tree",

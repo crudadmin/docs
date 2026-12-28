@@ -142,7 +142,7 @@ Set `'buttons.create' => false` to hide the add button.
 
 ## Columns
 {/* feature: settings.columns */}
-{/* feature: settings.columns.*.name, settings.columns.*.hidden, settings.columns.*.limit, settings.columns.*.before, settings.columns.*.after, settings.columns.*.add_before, settings.columns.*.add_after, settings.columns.*.clickable, settings.columns.*.format, settings.columns.*.type, settings.columns.*.sort_by, settings.columns.*.sortable, settings.columns.*.editable, settings.columns.*.photo_limit */}
+{/* feature: settings.columns.*.name, settings.columns.*.hidden, settings.columns.*.limit, settings.columns.*.nowrap, settings.columns.*.before, settings.columns.*.after, settings.columns.*.add_before, settings.columns.*.add_after, settings.columns.*.clickable, settings.columns.*.format, settings.columns.*.type, settings.columns.*.sort_by, settings.columns.*.sortable, settings.columns.*.editable, settings.columns.*.photo_limit */}
 
 ```php app/Models/Product.php
 protected $settings = [
@@ -163,6 +163,7 @@ protected $settings = [
 | `name` | column header, also used in the [table download](/admin/model/listing#table-download) |
 | `hidden` | the column is turned off by default, the administrator can turn it on in the columns list |
 | `limit` | characters of the text always shown in the cell, a wider column shows more (up to 100 characters, or the limit when it is higher) and shortens the rest with `…`; `0` shows the whole text |
+| `nowrap` | `true` keeps the value on one line, for example a document number with a dash |
 | `before` / `after` | places the column next to another column; keep it for [virtual columns](#adding-new-columns), which have no field to anchor them, and use a default column snapshot to reorder field columns |
 | `add_before` / `add_after` | text added before or after a non-empty value, for example a unit |
 | `clickable` | `false` does not open the record when the cell is clicked |

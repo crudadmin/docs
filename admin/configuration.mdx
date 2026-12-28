@@ -271,6 +271,17 @@ Root namespace and class name of the admin auth model, used by `admin:install` a
 ],
 ```
 
+### Workspaces
+{/* feature: config.workspaces */}
+
+Classes of the [workspaces](/admin/model/workspaces) switched in the header, created by `php artisan admin:workspace Name`. Empty by default.
+
+```php config/admin.php
+'workspaces' => [
+    App\Admin\Workspaces\Company::class,
+],
+```
+
 ### Administrator roles
 {/* feature: config.auth.roles */}
 {/* feature: helper.Admin::isRolesEnabled */}

@@ -1,0 +1,102 @@
+---
+title: "Workspaces"
+description: "Switch the whole administration to one company, team or project in the header: lists show only its records and new records are assigned to it."
+icon: "layer-group"
+---
+
+## What a workspace does
+{/* feature: workspaces */}
+
+When every record belongs to a company, administrators would pick it again in every form. A workspace moves the choice into the header of the administration:
+
+- lists, statistics and options of relation fields show only the records of the picked company,
+- the company field is hidden in forms and tables and filled automatically, also in records added from another form ([`canAdd`](/admin/model/fields/relations)),
+- the choice is kept in the browser for every administrator on its own.
+
+<Warning>
+  A workspace is a filter of the view, not a permission. Which companies the administrator may pick is decided by the [access guard](/admin/model/permissions#restricting-administrators-to-a-tenant) of the company model. Requests without the header (downloads, an opened PDF, clients of the REST API) are not filtered by the workspace, the guard protects them always.
+</Warning>
+
+## Creating a workspace
+{/* feature: command.admin:workspace */}
+
+```bash
+php artisan admin:workspace Company --model="App\Models\Company"
+```
+
+The command creates the class and registers it in `config/admin.php`. Without `--model` the model named like the workspace is used.
+
+```php app/Admin/Workspaces/Company.php
+use Admin\Workspaces\AdminWorkspace;
+use App\Models\Company as CompanyModel;
+
+class Company extends AdminWorkspace
+{
+    protected $model = CompanyModel::class;
+
+    protected $icon = 'fa-building';
+}
+```
+
+```php config/admin.php
+'workspaces' => [
+    App\Admin\Workspaces\Company::class,
+],
+```
+
+The switcher appears in the header when there are at least two records to choose from. The only one is picked without it.
+
+## Which models follow the workspace
+
+The same ones which inherit [access rules](/admin/model/permissions#restricting-administrators-to-a-tenant) from the model of the workspace, recursively: child models of `$belongsToModel` and models with a relation field marked by [`inheritAccess`](/admin/model/fields/relations#inheriting-access-from-a-relation).
+
+```php app/Models/Client.php
+'company' => 'name:Company|belongsTo:companies,name|required|inheritAccess',
+```
+
+- Only a `belongsTo` field marked by `inheritAccess` is hidden and filled. A value sent by the client is ignored: a new record belongs to the picked workspace, a saved one stays where it is.
+- The module of the workspace itself lists all records, so others can be edited and added. Child records opened in its form follow the picked workspace.
+- A model without a path to the workspace is not filtered.
+
+## More workspaces
+
+Every registered workspace is a layer. The records of a later one are offered only within the earlier ones: switching the company offers its own teams.
+
+```php config/admin.php
+'workspaces' => [
+    App\Admin\Workspaces\Company::class,
+    App\Admin\Workspaces\Team::class,
+],
+```
+
+A single workspace lists its records right in the dropdown, more of them are listed under each other with their records in a submenu.
+
+## Options
+
+| Member | Default | Description |
+| --- | --- | --- |
+| `$model` | | admin model whose records are the workspaces |
+| `$icon` | `fa-layer-group` | icon in the switcher |
+| `$nullable` | `false` | offers also all records together; forms then ask for the field when nothing is picked |
+| `$showPicked` | `true` | shows the picked record in the button of the switcher; `false` leaves it only in the opened menu |
+| `$header` | `app-{key}` | request header carrying the id |
+| `key()` | class name in kebab-case | unique key of the workspace |
+| `name()`, `allName()` | name of the model, `Všetky` | texts in the switcher |
+| `label($row)` | column `name` | name of a record |
+| `query($query)` | | additional conditions of the offered records |
+| `isActive($admin)` | `true` | whether the workspace is offered to the administrator, an inactive one filters nothing |
+
+## Working with the workspace in code
+
+```php
+use Admin\Workspaces\Workspaces;
+use App\Admin\Workspaces\Company;
+
+// Id of the picked record, null when nothing is picked
+Workspaces::current(Company::class);
+
+// A sum over all companies the administrator may access
+Workspaces::without(fn () => Order::sum('price'));
+```
+
+A request with a record which is not offered to the administrator (deleted, or no longer assigned) is refused with the status 409 instead of running without the filter. Own requests of Vue components send the headers when they use `useAxios()`.
