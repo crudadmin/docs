@@ -255,7 +255,7 @@ Group::tab(VehiclesEvent::class)->name('Drives')->icon('fa-calendar')
 ## Tabs
 {/* feature: group.tab */}
 
-`Group::tab()` arranges fields into tabs. Tabs support `name()`, `icon()`, `id()`, `attributes()` and `component()` like groups, plus a color [`variant()`](#tab-color-and-runtime-state) and a side [`placement()`](#tabs-on-the-right-side), are always full width and can be nested to any depth.
+`Group::tab()` arranges fields into tabs. Tabs support `name()`, `icon()`, `id()`, `attributes()` and `component()` like groups, plus a color [`variant()`](#tab-color-and-runtime-state), a side [`placement()`](#tabs-on-the-right-side) and a separator [`spacer()`](#separated-tabs), are always full width and can be nested to any depth.
 
 ### Tabs combined with groups
 
@@ -384,6 +384,19 @@ Group::tab(OrdersLog::class)->placement('right'),
 ```
 
 The order of tabs does not change, so links to an opened tab and the default tab stay the same. A form with more than four visible tabs keeps all of them in one bar, the right ones are at its end behind a separator.
+
+### Separated tabs
+{/* feature: group.spacer */}
+
+`spacer()` draws a separator behind a tab, so related tabs form a group in a long tab bar.
+
+```php
+Group::tab(OrdersItem::class),
+Group::tab(OrdersPallete::class)->spacer(),
+Group::tab(OrdersDocument::class),
+```
+
+The separator is drawn only between two visible tabs. When the tab with `spacer()` is hidden, the separator stays between its neighbours.
 
 ### Tab color and runtime state
 {/* feature: group.variant, frontend.setTabState */}
