@@ -255,7 +255,7 @@ Group::tab(VehiclesEvent::class)->name('Drives')->icon('fa-calendar')
 ## Tabs
 {/* feature: group.tab */}
 
-`Group::tab()` arranges fields into tabs. Tabs support `name()`, `icon()`, `id()`, `attributes()` and `component()` like groups, plus a color [`variant()`](#tab-color-and-runtime-state), are always full width and can be nested to any depth.
+`Group::tab()` arranges fields into tabs. Tabs support `name()`, `icon()`, `id()`, `attributes()` and `component()` like groups, plus a color [`variant()`](#tab-color-and-runtime-state) and a side [`placement()`](#tabs-on-the-right-side), are always full width and can be nested to any depth.
 
 ### Tabs combined with groups
 
@@ -372,6 +372,19 @@ The model is not listed between the tabs of the form anymore, and the save butto
 Use `width('half')`, not `half()`. `Group::half([...])` creates a new group of fields.
 </Warning>
 
+### Tabs on the right side
+{/* feature: group.placement */}
+
+`placement('right')` moves a less important tab, e.g. a log or a history, to the right side of the tab bar. Tabs on the right are drawn without the background of the bar. The side works for tabs with fields and for tabs from an admin model.
+
+```php
+use App\Models\OrdersLog;
+
+Group::tab(OrdersLog::class)->placement('right'),
+```
+
+The order of tabs does not change, so links to an opened tab and the default tab stay the same. A form with more than three visible tabs keeps all of them in one bar, the right ones are at its end behind a separator.
+
 ### Tab color and runtime state
 {/* feature: group.variant, frontend.setTabState */}
 
@@ -381,7 +394,7 @@ Use `width('half')`, not `half()`. `Group::half([...])` creates a new group of f
 Group::tab(OrdersItem::class)->variant('warning'),
 ```
 
-`model.setTabState(key, state)` changes the name, icon, tooltip or color of a tab at runtime from your Vue component, e.g. a [layout](/admin/model/layouts) of the model. The tab is found by its group `id()`, by the table of its admin model, or by `default` for the first tab with the fields outside of tabs. Given values are merged into the current state, `null` returns the tab to its definition.
+`model.setTabState(key, state)` changes the name, icon, tooltip, color or side of a tab at runtime from your Vue component, e.g. a [layout](/admin/model/layouts) of the model. The tab is found by its group `id()`, by the table of its admin model, or by `default` for the first tab with the fields outside of tabs. Given values are merged into the current state, `null` returns the tab to its definition.
 
 ```vue resources/js/components/order/SetOrderMutator.vue
 <script setup>
@@ -412,6 +425,7 @@ watch(
 | `icon` | Font Awesome icon instead of `icon()` |
 | `title` | tooltip of the tab |
 | `variant` | `warning`, `danger`, `success` or `info`, instead of `variant()` |
+| `placement` | `left` or `right`, instead of `placement()` |
 
 ## Changing fields of an existing model
 {/* feature: model.mutateFields() */}
