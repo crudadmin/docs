@@ -27,7 +27,7 @@ and configured by chained methods:
 | `icon('fa-truck')` | Font Awesome icon, the `fa-` prefix is added when missing |
 | `id('billing')` | identifier used by [`mutateFields()`](#changing-fields-of-an-existing-model), the `hidden_groups` setting and CSS |
 | `width(8)` / `grid(8)` | custom width in a 12 column grid, or `full`, `half` |
-| `inline()` | renders the fields in one row, keeps the current width |
+| `inline()` | renders the fields in one row, keeps the current width. On a tab of a model it places the [table into the grid](#a-child-model-inside-the-grid) |
 
 ### Full width group
 
@@ -344,6 +344,33 @@ public function fields()
 ```
 
 No second parent in `$belongsToModel` and no replica model are needed for this. Hide the column of the parent which is shown in one tab only with a [parent condition](/admin/model/fields/visibility#conditional-parameters).
+
+### A child model inside the grid
+{/* feature: group.tab, group.inline, group.width */}
+
+`inline()` places the table of a child model right into the grid of the form instead of a tab, e.g. next to a group of fields. Set the width by `width()`. Rows are added and edited in a modal.
+
+```php
+use App\Models\ArticlesAuthor;
+
+public function fields()
+{
+    return [
+        'Article' => Group::tab([
+            'Settings' => Group::half([
+                'name' => 'name:Article name|required',
+            ]),
+            Group::tab(ArticlesAuthor::class)->width('half')->inline(),
+        ]),
+    ];
+}
+```
+
+The model is not listed between the tabs of the form anymore, and the save button of the form stays visible.
+
+<Warning>
+Use `width('half')`, not `half()`. `Group::half([...])` creates a new group of fields.
+</Warning>
 
 ### Tab color and runtime state
 {/* feature: group.variant, frontend.setTabState */}
